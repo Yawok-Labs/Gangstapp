@@ -6,17 +6,17 @@ Code: [`services/x402-gateway`](../../../services/x402-gateway). Decision record
 
 ## Status
 
-| Check (CLAUDE.md §15 PoC C)                                    | Status                | Evidence                                                                                                                 |
-| -------------------------------------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| SDK versions and real capabilities confirmed                   | ✅ Done               | `@x402/*` 2.33.0 installed and pinned; types read from the installed packages, not from memory                           |
-| Facilitators advertise `exact` on `hedera:testnet`             | ✅ Done (2026-12-04)  | `pnpm poc:supported`: x402.org, blocky402 and launa all answer `v2 exact hedera:testnet` with a fee payer (output below) |
-| Protected endpoint answers a real 402                          | ✅ Done (2026-12-04)  | Gateway started against `https://x402.org/facilitator`; `PAYMENT-REQUIRED` decoded below                                 |
-| Pay → settle → resource, double-charge protection (in process) | ✅ Tested with a fake | `test/gateway.test.ts`: real x402 client + Hedera signer, **fake facilitator** (no network). 9 scenarios                 |
-| Two distinct testnet accounts created                          | ⏳ Pending (manual)   | Team creates them at portal.hedera.com — see [Run it](#run-it)                                                           |
-| Real payment settled and seen on HashScan / Mirror Node        | ⏳ Pending            | `pnpm poc:pay` once `.env` is filled; paste the transaction id here                                                      |
-| Retry without double charge on testnet                         | ⏳ Pending            | `pnpm poc:retry-check`                                                                                                   |
-| Outbound purchase of an input from another team's x402 service | ⏳ Pending            | `pnpm poc:pay --url <their endpoint>` once a provider on `hedera:testnet` is identified                                  |
-| Payment and expense recorded in Go                             | ⏳ Not started        | Gateway emits receipts (JSON log / JSONL); Go ledger ingestion is the next PR                                            |
+| Check (CLAUDE.md §15 PoC C)                                    | Status                | Evidence                                                                                                                                                                                    |
+| -------------------------------------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| SDK versions and real capabilities confirmed                   | ✅ Done               | `@x402/*` 2.33.0 installed and pinned; types read from the installed packages, not from memory                                                                                              |
+| Facilitators advertise `exact` on `hedera:testnet`             | ✅ Done (2026-12-04)  | `pnpm poc:supported`: x402.org, blocky402 and launa all answer `v2 exact hedera:testnet` with a fee payer (output below)                                                                    |
+| Protected endpoint answers a real 402                          | ✅ Done (2026-12-04)  | Gateway started against `https://x402.org/facilitator`; `PAYMENT-REQUIRED` decoded below                                                                                                    |
+| Pay → settle → resource, double-charge protection (in process) | ✅ Tested with a fake | `test/gateway.test.ts`: real x402 client + Hedera signer, **fake facilitator** (no network). 9 scenarios                                                                                    |
+| Two distinct testnet accounts created                          | ✅ Done (2026-12-04)  | Seller `0.0.10486473`, buyer `0.0.10486953`; `poc:doctor` confirms both exist and the buyer key matches on-chain                                                                            |
+| Real payment settled and seen on HashScan / Mirror Node        | ✅ Done (2026-12-04)  | [`0.0.9185802@1796425701.985048813`](https://hashscan.io/testnet/transaction/0.0.9185802-1796425701-985048813): 0.01 ℏ buyer → seller, Mirror Node `VERIFIED`                               |
+| Retry without double charge on testnet                         | ✅ Done (2026-12-04)  | `poc:retry-check` PASS: two requests, one settlement ([`…1796425713.029312108`](https://hashscan.io/testnet/transaction/0.0.9185802-1796425713-029312108)); second signed tx never on-chain |
+| Outbound purchase of an input from another team's x402 service | ⏳ Pending            | `pnpm poc:pay --url <their endpoint>` once a provider on `hedera:testnet` is identified                                                                                                     |
+| Payment and expense recorded in Go                             | ⏳ Not started        | Gateway emits receipts (JSON log / JSONL); Go ledger ingestion is the next PR                                                                                                               |
 
 > Our own two accounts **do not count** as external counterparties for the track (CLAUDE.md §2.1). This PoC proves the mechanism only.
 
@@ -74,12 +74,12 @@ A key alone never unlocks content: a request without a valid payment from the sa
 ### 2. Configure (keys stay on your machine)
 
 ```bash
-cd services/x402-gateway
-cp .env.example .env
+cp .env.example .env   # repo root, once
 # edit .env: X402_PAY_TO_ACCOUNT_ID = A, X402_BUYER_ACCOUNT_ID / X402_BUYER_PRIVATE_KEY / X402_BUYER_KEY_TYPE = B
+pnpm --filter @gangstapp/x402-gateway poc:doctor
 ```
 
-`.env` is gitignored. Never paste the key in chat, issues, logs or commits.
+`.env` is gitignored. Never paste the key in chat, issues, logs or commits. `poc:doctor` checks the config, that the key belongs to the buyer account (public key vs. Mirror Node), balances, token association and facilitator support, and never prints the key.
 
 ### 3. Run
 
@@ -129,9 +129,38 @@ Gateway against x402.org with a placeholder `payTo` (no payment made), decoded `
 
 A malformed `Idempotency-Key` returns `400` before any facilitator call.
 
+### Testnet run, 2026-12-04
+
+Accounts are the team's own (seller `0.0.10486473`, buyer `0.0.10486953`), so this proves the mechanism, **not** external revenue. Fee payer: x402.org facilitator `0.0.9185802`.
+
+`pnpm poc:pay`:
+
+```text
+buyer 0.0.10486953 → http://localhost:8402/api/v1/poc/report (cap 1000000 of 0.0.0, Idempotency-Key 1041fb85-70a5-4a78-b194-6c3a2e2f7ed3)
+HTTP 200
+settlement { success: true, payer: '0.0.10486953', transaction: '0.0.9185802@1796425701.985048813', network: 'hedera:testnet' }
+HashScan: https://hashscan.io/testnet/transaction/0.0.9185802-1796425701-985048813
+mirror node: VERIFIED
+consensus 1796425709.644540104, result SUCCESS
+```
+
+`pnpm poc:retry-check`:
+
+```text
+first : HTTP 200, settlement 0.0.9185802@1796425713.029312108
+retry : HTTP 200, settlement 0.0.9185802@1796425713.029312108
+second signed transaction 0.0.9185802@1796425716.031341242 not on the mirror node after 15s: not charged
+PASS: one charge for two requests
+```
+
+`pnpm poc:verify-tx 0.0.9185802@1796425713.029312108 --pay-to 0.0.10486473 --amount 1000000 --payer 0.0.10486953` → `ok: true`, `SUCCESS`, consensus `1796425718.884429673`.
+
+The gateway wrote exactly two receipts (one per Idempotency-Key) and logged one `idempotent replay`.
+
+Rechecked at 2026-12-04T23:11:56Z, after the 180 s validity window had passed: `GET /api/v1/transactions/0.0.9185802-1796425716-031341242` → **404**, so the retry's signed transaction can no longer be submitted. The seller's Mirror Node history shows exactly two `CRYPTOTRANSFER` credits of 1 000 000 tinybars, one per Idempotency-Key, for three paid requests.
+
 ## Open issues
 
-- **Real settlement not yet run.** It needs the two accounts above. Until then, nothing here proves an on-chain payment.
 - **Facilitator dependency.** If x402.org is down, switch `X402_FACILITATOR_URL` to blocky402 or launa (both verified above). Their fee policies and limits aren't documented here yet.
 - **Delivery after settlement.** The handler runs before settlement, so a failed settle returns 402 and the content isn't sent. If settlement succeeds but the response is lost, the client recovers it with the same key.
 - **Go integration.** Receipts are logs/JSONL today. Next: the gateway posts receipts to the Go API, which writes `payments` and `ledger_entries` (revenue vs. capital) and owns the idempotency store.

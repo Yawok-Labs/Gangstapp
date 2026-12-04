@@ -55,7 +55,7 @@ cp .env.example .env
 | `services/api`          | `make test`                                  | Go tests with race detector and coverage                                                     |
 | `services/api`          | `make lint`                                  | golangci-lint (pinned version)                                                               |
 | `services/api`          | `make build`                                 | Build `bin/api`                                                                              |
-| `services/x402-gateway` | `pnpm --filter @gangstapp/x402-gateway dev`  | Start the x402 gateway on `:8402` (needs `services/x402-gateway/.env`)                       |
+| `services/x402-gateway` | `pnpm --filter @gangstapp/x402-gateway dev`  | Start the x402 gateway on `:8402` (`X402_*` vars in the root `.env`)                         |
 
 ## Contributing
 
