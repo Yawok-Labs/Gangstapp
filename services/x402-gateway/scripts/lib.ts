@@ -15,7 +15,7 @@ export function requireEnv(name: string): string {
   const value = process.env[name]?.trim();
   if (!value)
     throw new Error(
-      `${name} is not set. Copy services/x402-gateway/.env.example to .env and fill it in.`,
+      `${name} is not set. Copy .env.example to .env at the repo root and fill it in.`,
     );
   return value;
 }
