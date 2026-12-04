@@ -23,6 +23,7 @@ See [`CLAUDE.md`](./CLAUDE.md) for the full product and technical context.
 - [`docs/hackathon`](./docs/hackathon) — hackathon and sponsor requirements
 - [`docs/research`](./docs/research) — research notes (x402 on Hedera)
 - [`docs/design/reference`](./docs/design/reference) — approved design references
+- [`docs/design/tokens.md`](./docs/design/tokens.md) — colors, fonts and design unit
 - [`docs/decisions`](./docs/decisions) — architecture decision records (ADRs)
 
 ## Requirements
@@ -41,15 +42,18 @@ cp .env.example .env
 
 ## Commands
 
-| Where          | Command                                      | What it does                                                    |
-| -------------- | -------------------------------------------- | --------------------------------------------------------------- |
-| root           | `pnpm format` / `pnpm format:check`          | Prettier on TS, JSON, YAML and Markdown                         |
-| root           | `pnpm lint` / `typecheck` / `test` / `build` | Run the script in every workspace package                       |
-| `services/api` | `make help`                                  | List API commands                                               |
-| `services/api` | `make run`                                   | Start the API on `:8080` (`GET /healthz`, `GET /api/v1/health`) |
-| `services/api` | `make test`                                  | Go tests with race detector and coverage                        |
-| `services/api` | `make lint`                                  | golangci-lint (pinned version)                                  |
-| `services/api` | `make build`                                 | Build `bin/api`                                                 |
+| Where          | Command                                      | What it does                                                                                 |
+| -------------- | -------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| root           | `pnpm format` / `pnpm format:check`          | Prettier on TS, JSON, YAML and Markdown                                                      |
+| root           | `pnpm lint` / `typecheck` / `test` / `build` | Run the script in every workspace package                                                    |
+| `apps/web`     | `pnpm --filter @gangstapp/web dev`           | Start the web app on `:3000`                                                                 |
+| `apps/web`     | `pnpm --filter @gangstapp/web e2e`           | Playwright e2e tests (once: `pnpm --filter @gangstapp/web exec playwright install chromium`) |
+| `apps/web`     | `pnpm --filter @gangstapp/web screenshots`   | Capture the landing at all target resolutions into `apps/web/screenshots/`                   |
+| `services/api` | `make help`                                  | List API commands                                                                            |
+| `services/api` | `make run`                                   | Start the API on `:8080` (`GET /healthz`, `GET /api/v1/health`)                              |
+| `services/api` | `make test`                                  | Go tests with race detector and coverage                                                     |
+| `services/api` | `make lint`                                  | golangci-lint (pinned version)                                                               |
+| `services/api` | `make build`                                 | Build `bin/api`                                                                              |
 
 ## Contributing
 
