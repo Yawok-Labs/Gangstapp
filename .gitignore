@@ -1,0 +1,52 @@
+# Private local notes (never commit)
+.local/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Node / pnpm
+node_modules/
+.pnpm-store/
+npm-debug.log*
+pnpm-debug.log*
+
+# Next.js / builds
+.next/
+out/
+dist/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# Expo / React Native
+.expo/
+ios/
+android/
+
+# Go
+/bin/
+*.test
+*.out
+coverage.*
+vendor/
+
+# Testing / Playwright
+coverage/
+playwright-report/
+test-results/
+blob-report/
+
+# Editors & OS
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Claude Code local settings
+.claude/settings.local.json
