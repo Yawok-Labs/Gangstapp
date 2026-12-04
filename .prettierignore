@@ -13,3 +13,9 @@ CLAUDE.md
 docs/hackathon/
 docs/prompts/
 docs/research/
+
+# Generated
+next-env.d.ts
+apps/web/screenshots/
+playwright-report/
+test-results/
