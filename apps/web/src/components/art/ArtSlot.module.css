@@ -1,0 +1,60 @@
+.slot {
+  position: relative;
+}
+
+.image {
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(4 * var(--u));
+  padding: calc(6 * var(--u));
+  border: max(1px, calc(2 * var(--u))) dashed rgb(236 234 246 / 0.55);
+  border-radius: var(--radius-md);
+  background: rgb(10 13 51 / 0.35);
+  text-align: center;
+  overflow: hidden;
+}
+
+.file {
+  font-family: var(--font-ui), monospace;
+  font-size: max(9px, calc(12 * var(--u)));
+  font-weight: 600;
+  color: var(--color-text);
+  word-break: break-all;
+}
+
+.pending {
+  font-family: var(--font-label), monospace;
+  font-size: max(8px, calc(10 * var(--u)));
+  color: var(--color-orange-400);
+  text-transform: uppercase;
+}
+
+.sprite {
+  background-image: var(--sprite-url);
+  background-repeat: no-repeat;
+  background-size: calc(var(--sprite-frames) * 100%) 100%;
+  image-rendering: pixelated;
+  animation: sprite-play var(--sprite-duration) steps(var(--sprite-frames)) infinite;
+}
+
+@keyframes sprite-play {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sprite {
+    animation: none;
+  }
+}
