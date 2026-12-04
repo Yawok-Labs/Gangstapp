@@ -1,0 +1,19 @@
+{
+  "_comment": "Hand-built from the Mirror Node REST schema (GET /api/v1/transactions/{id}) for unit tests. Not a recorded testnet transaction.",
+  "transactions": [
+    {
+      "consensus_timestamp": "1700000001.000000001",
+      "name": "CRYPTOTRANSFER",
+      "result": "SUCCESS",
+      "transaction_id": "0.0.9000-1700000000-000000001",
+      "transfers": [
+        { "account": "0.0.3", "amount": 4000, "is_approval": false },
+        { "account": "0.0.98", "amount": 80000, "is_approval": false },
+        { "account": "0.0.9000", "amount": -84000, "is_approval": false },
+        { "account": "0.0.1111", "amount": -1000000, "is_approval": false },
+        { "account": "0.0.5005", "amount": 1000000, "is_approval": false }
+      ],
+      "token_transfers": []
+    }
+  ]
+}
