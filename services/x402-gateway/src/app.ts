@@ -1,0 +1,125 @@
+import { randomUUID } from "node:crypto";
+
+import type { FacilitatorClient, RoutesConfig } from "@x402/core/server";
+import { x402ResourceServer } from "@x402/core/server";
+import { ExactHederaScheme } from "@x402/hedera/exact/server";
+import { paymentMiddleware } from "@x402/hono";
+import { Hono } from "hono";
+
+import type { GatewayConfig } from "./config.js";
+import {
+  IDEMPOTENCY_HEADER,
+  type IdempotencyStore,
+  isValidIdempotencyKey,
+  registerIdempotency,
+  requestHeader,
+} from "./idempotency.js";
+import type { Logger } from "./logger.js";
+import { buildReceipt, type ReceiptSink } from "./receipts.js";
+
+export const PAID_REPORT_PATH = "/api/v1/poc/report";
+
+export interface GatewayDeps {
+  config: GatewayConfig;
+  facilitator: FacilitatorClient;
+  idempotency: IdempotencyStore;
+  receipts: ReceiptSink;
+  logger: Logger;
+}
+
+/**
+ * HTTP gateway exposing one x402-protected resource on Hedera testnet.
+ * Narrow by design (CLAUDE.md §7): it verifies and settles payments and emits
+ * receipts; business decisions and the ledger belong to the Go API.
+ *
+ * Fails at startup if the facilitator does not support exact payments on the
+ * configured network, instead of on the first paid request.
+ */
+export async function createGateway(deps: GatewayDeps): Promise<Hono> {
+  const { config, facilitator, idempotency, receipts, logger } = deps;
+
+  const server = new x402ResourceServer(facilitator).register(
+    config.network,
+    new ExactHederaScheme(),
+  );
+  const replays = registerIdempotency(server, idempotency, logger);
+  await server.initialize();
+  if (!server.hasRegisteredScheme(config.network, "exact")) {
+    throw new Error(
+      `facilitator ${config.facilitatorUrl} does not support exact payments on ${config.network}`,
+    );
+  }
+
+  server.onAfterSettle(async (context) => {
+    const { result, requirements, paymentPayload } = context;
+    if (!result.success) return;
+    if (replays.delete(result.transaction)) return;
+    const key = requestHeader(context, IDEMPOTENCY_HEADER);
+    await receipts.record(
+      buildReceipt({
+        network: result.network,
+        transactionId: result.transaction,
+        payer: result.payer ?? "unknown",
+        payTo: requirements.payTo,
+        asset: requirements.asset,
+        amount: result.amount ?? requirements.amount,
+        resource: paymentPayload.resource?.url ?? PAID_REPORT_PATH,
+        ...(key ? { idempotencyKey: key } : {}),
+      }),
+    );
+  });
+
+  const routes: RoutesConfig = {
+    [`GET ${PAID_REPORT_PATH}`]: {
+      accepts: [
+        {
+          scheme: "exact",
+          network: config.network,
+          payTo: config.payTo,
+          price: { amount: config.price.amount, asset: config.price.asset },
+          maxTimeoutSeconds: config.maxTimeoutSeconds,
+        },
+      ],
+      description: "Gangstapp PoC sample report (testnet, illustrative content)",
+      mimeType: "application/json",
+    },
+  };
+
+  const app = new Hono();
+
+  app.get("/healthz", (c) => c.json({ status: "ok", network: config.network }));
+
+  // Reject malformed keys before any payment is verified.
+  app.use(PAID_REPORT_PATH, async (c, next) => {
+    const key = c.req.header(IDEMPOTENCY_HEADER);
+    if (key !== undefined && !isValidIdempotencyKey(key.trim())) {
+      return c.json(
+        {
+          error: {
+            code: "invalid_idempotency_key",
+            message: "Idempotency-Key must be 8-128 chars of [A-Za-z0-9._:-]",
+          },
+        },
+        400,
+      );
+    }
+    await next();
+  });
+
+  // Already initialized above, so the middleware does not sync again.
+  app.use(paymentMiddleware(routes, server, undefined, undefined, false));
+
+  app.get(PAID_REPORT_PATH, (c) =>
+    c.json({
+      reportId: randomUUID(),
+      generatedAt: new Date().toISOString(),
+      network: config.network,
+      kind: "poc-sample",
+      note: "Illustrative PoC payload. Real agent services will be served by the Go API behind this gateway.",
+    }),
+  );
+
+  app.notFound((c) => c.json({ error: { code: "not_found", message: "resource not found" } }, 404));
+
+  return app;
+}
