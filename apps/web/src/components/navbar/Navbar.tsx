@@ -1,0 +1,71 @@
+import Link from "next/link";
+
+import { ArtSlot } from "@/components/art/ArtSlot";
+import { PixelArt } from "@/components/pixel/PixelArt";
+import { HAT_LOGO, ORNAMENT } from "@/components/pixel/sprites";
+import { ACTIVE_NAV_KEY, NAV_ITEMS } from "@/config/navigation";
+import type { Dictionary } from "@/i18n";
+import { resolveArt } from "@/lib/art.server";
+
+import styles from "./Navbar.module.css";
+import { NavMenu } from "./NavMenu";
+
+export interface NavbarProps {
+  t: Dictionary;
+}
+
+export function Navbar({ t }: NavbarProps) {
+  const logoArt = resolveArt("logoHat");
+  const links = NAV_ITEMS.map((item) => ({
+    href: item.href,
+    label: t.nav.links[item.key],
+    active: item.key === ACTIVE_NAV_KEY,
+  }));
+
+  return (
+    <header className={styles.header}>
+      <div className={styles.inner}>
+        <Link href="/" className={styles.brand} aria-label={t.nav.home}>
+          {logoArt.available ? (
+            <ArtSlot
+              art={logoArt}
+              alt={t.art.logoHat}
+              pendingLabel={t.art.pending}
+              className={styles.hat}
+              sizes="64px"
+              priority
+            />
+          ) : (
+            <PixelArt rows={HAT_LOGO.rows} palette={HAT_LOGO.palette} className={styles.hat} />
+          )}
+          <span className={styles.wordmark} aria-hidden="true">
+            {t.nav.brand}
+          </span>
+        </Link>
+
+        <NavMenu
+          links={links}
+          navLabel={t.nav.label}
+          network={t.nav.network}
+          networkLabel={t.nav.networkLabel}
+          connectWallet={t.nav.connectWallet}
+          openMenu={t.nav.openMenu}
+          closeMenu={t.nav.closeMenu}
+        />
+      </div>
+
+      <div className={styles.divider} aria-hidden="true">
+        <PixelArt
+          rows={ORNAMENT.rows}
+          palette={ORNAMENT.palette}
+          className={`${styles.ornament} ${styles.ornamentStart}`}
+        />
+        <PixelArt
+          rows={ORNAMENT.rows}
+          palette={ORNAMENT.palette}
+          className={`${styles.ornament} ${styles.ornamentEnd}`}
+        />
+      </div>
+    </header>
+  );
+}
