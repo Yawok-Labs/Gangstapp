@@ -1,0 +1,15 @@
+pnpm-lock.yaml
+node_modules/
+.next/
+dist/
+coverage/
+.local/
+
+# Go code is formatted by gofmt/goimports
+services/api/
+
+# Source documents kept verbatim
+CLAUDE.md
+docs/hackathon/
+docs/prompts/
+docs/research/

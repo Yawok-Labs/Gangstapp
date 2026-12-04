@@ -8,13 +8,13 @@ Built for the **ETHGlobal Agentic Markets** hackathon. Primary track: **Hedera �
 
 ## Planned architecture
 
-| Path | Stack | Purpose |
-|---|---|---|
-| `apps/web` | Next.js + TypeScript | Public marketplace and landing |
-| `apps/mobile` | Expo + React Native | Owner's operations center |
-| `services/api` | Go | Business logic, ledger, agents, Hedera integration |
-| `services/x402-gateway` | TypeScript | Narrow x402 payment adapter |
-| `packages/*` | TypeScript | Shared types, API client, design tokens |
+| Path                    | Stack                | Purpose                                            |
+| ----------------------- | -------------------- | -------------------------------------------------- |
+| `apps/web`              | Next.js + TypeScript | Public marketplace and landing                     |
+| `apps/mobile`           | Expo + React Native  | Owner's operations center                          |
+| `services/api`          | Go                   | Business logic, ledger, agents, Hedera integration |
+| `services/x402-gateway` | TypeScript           | Narrow x402 payment adapter                        |
+| `packages/*`            | TypeScript           | Shared types, API client, design tokens            |
 
 See [`CLAUDE.md`](./CLAUDE.md) for the full product and technical context.
 
@@ -23,7 +23,34 @@ See [`CLAUDE.md`](./CLAUDE.md) for the full product and technical context.
 - [`docs/hackathon`](./docs/hackathon) — hackathon and sponsor requirements
 - [`docs/research`](./docs/research) — research notes (x402 on Hedera)
 - [`docs/design/reference`](./docs/design/reference) — approved design references
+- [`docs/decisions`](./docs/decisions) — architecture decision records (ADRs)
+
+## Requirements
+
+- Node.js 24 (see `.nvmrc`) with Corepack enabled: `corepack enable`
+- Go 1.27+
+- Docker (optional, to build the API image)
 
 ## Setup
 
-_Coming with the monorepo bootstrap._
+```bash
+corepack enable
+pnpm install
+cp .env.example .env
+```
+
+## Commands
+
+| Where          | Command                                      | What it does                                                    |
+| -------------- | -------------------------------------------- | --------------------------------------------------------------- |
+| root           | `pnpm format` / `pnpm format:check`          | Prettier on TS, JSON, YAML and Markdown                         |
+| root           | `pnpm lint` / `typecheck` / `test` / `build` | Run the script in every workspace package                       |
+| `services/api` | `make help`                                  | List API commands                                               |
+| `services/api` | `make run`                                   | Start the API on `:8080` (`GET /healthz`, `GET /api/v1/health`) |
+| `services/api` | `make test`                                  | Go tests with race detector and coverage                        |
+| `services/api` | `make lint`                                  | golangci-lint (pinned version)                                  |
+| `services/api` | `make build`                                 | Build `bin/api`                                                 |
+
+## Contributing
+
+See [`CONTRIBUTING.md`](./CONTRIBUTING.md) for branches, commits and the PR checklist. Architecture decisions live in [`docs/decisions`](./docs/decisions).
