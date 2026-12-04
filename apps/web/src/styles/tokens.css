@@ -1,0 +1,72 @@
+/*
+ * Gangstapp design tokens, sampled from docs/design/reference/landing-desktop.png.
+ * Documented in docs/design/tokens.md — keep both in sync.
+ */
+:root {
+  /* Night palette */
+  --color-navy-950: #050820;
+  --color-navy-900: #070a2d;
+  --color-navy-850: #0a0d33;
+  --color-navy-800: #0c1040;
+  --color-navy-700: #141a52;
+  --color-sky-top: #070a2d;
+  --color-sky-mid: #0c0f3a;
+  --color-sky-low: #1a1450;
+  --color-sky-horizon: #3a1a5e;
+  --color-purple-500: #a068d0;
+  --color-purple-700: #4a2470;
+
+  /* Brand */
+  --color-orange-500: #f8801f;
+  --color-orange-400: #f7a732;
+  --color-orange-700: #98450b;
+  --color-blue-500: #2d84f3;
+  --color-blue-300: #88d0f8;
+  --color-blue-700: #184787;
+  --color-gold-400: #e8c040;
+  --color-gold-600: #a26621;
+
+  /* Semantic */
+  --color-text: #eceaf6;
+  --color-text-muted: #c7c8d1;
+  --color-text-inverse: #120a05;
+  --color-up: #4cdb81;
+  --color-down: #f9575b;
+  --color-live: #f04850;
+  --color-flat: #c7c8d1;
+  --color-panel-bg: rgb(8 10 40 / 0.92);
+  --color-panel-row-border: #1a2350;
+  --color-focus: #88d0f8;
+
+  /* Racing numbers */
+  --color-lane-1: #fb8327;
+  --color-lane-2: #4a84f9;
+  --color-lane-3: #5cce8c;
+  --color-lane-4: #eaeaf3;
+
+  /* Agent card backdrops */
+  --color-card-red: #c63a32;
+  --color-card-mint: #a0e0b0;
+  --color-card-violet: #a068d0;
+
+  /* Chips */
+  --color-chip-10: #b63833;
+  --color-chip-25: #3b72e9;
+  --color-chip-50: #1d834a;
+  --color-chip-100: #a26621;
+
+  /* Shape */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --duration-fast: 120ms;
+
+  /*
+   * Design unit. 1u = 1 pixel of the 1672×941 reference.
+   * Mobile keeps 1u = 1px; desktop scales it in LandingPage.module.css.
+   */
+  --u: 1px;
+}
