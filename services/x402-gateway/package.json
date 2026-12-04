@@ -5,17 +5,18 @@
   "description": "Narrow x402 payment adapter for Hedera (PoC C). Go owns business logic.",
   "type": "module",
   "scripts": {
-    "dev": "tsx watch --env-file-if-exists=.env src/main.ts",
-    "start": "tsx --env-file-if-exists=.env src/main.ts",
+    "dev": "tsx watch --env-file-if-exists=../../.env src/main.ts",
+    "start": "tsx --env-file-if-exists=../../.env src/main.ts",
     "build": "tsc -p tsconfig.build.json",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "poc:supported": "tsx scripts/supported.ts",
-    "poc:pay": "tsx --env-file-if-exists=.env scripts/pay.ts",
-    "poc:retry-check": "tsx --env-file-if-exists=.env scripts/retry-check.ts",
-    "poc:verify-tx": "tsx --env-file-if-exists=.env scripts/verify-tx.ts",
-    "poc:associate": "tsx --env-file-if-exists=.env scripts/associate.ts"
+    "poc:pay": "tsx --env-file-if-exists=../../.env scripts/pay.ts",
+    "poc:retry-check": "tsx --env-file-if-exists=../../.env scripts/retry-check.ts",
+    "poc:verify-tx": "tsx --env-file-if-exists=../../.env scripts/verify-tx.ts",
+    "poc:associate": "tsx --env-file-if-exists=../../.env scripts/associate.ts",
+    "poc:doctor": "tsx --env-file-if-exists=../../.env scripts/doctor.ts"
   },
   "dependencies": {
     "@hono/node-server": "2.1.11",

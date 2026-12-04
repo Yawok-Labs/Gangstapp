@@ -17,7 +17,11 @@ describe("loadConfig", () => {
 
   it("treats empty values as unset", () => {
     expect(
-      loadConfig({ X402_PAY_TO_ACCOUNT_ID: "0.0.5005", PORT: "", X402_RECEIPTS_FILE: "" }).port,
+      loadConfig({
+        X402_PAY_TO_ACCOUNT_ID: "0.0.5005",
+        X402_GATEWAY_PORT: "",
+        X402_RECEIPTS_FILE: "",
+      }).port,
     ).toBe(8402);
   });
 
@@ -50,8 +54,8 @@ describe("loadConfig", () => {
   });
 
   it("reports every invalid variable at once", () => {
-    expect(() => loadConfig({ PORT: "0", X402_PRICE_AMOUNT: "-1" })).toThrow(
-      /PORT.*X402_PAY_TO_ACCOUNT_ID.*X402_PRICE_AMOUNT|X402_PAY_TO_ACCOUNT_ID/,
+    expect(() => loadConfig({ X402_GATEWAY_PORT: "0", X402_PRICE_AMOUNT: "-1" })).toThrow(
+      /X402_GATEWAY_PORT.*X402_PAY_TO_ACCOUNT_ID.*X402_PRICE_AMOUNT|X402_PAY_TO_ACCOUNT_ID/,
     );
   });
 });

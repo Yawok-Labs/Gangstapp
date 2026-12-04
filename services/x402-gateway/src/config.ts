@@ -9,7 +9,7 @@ const atomicAmount = z
   .regex(/^[1-9]\d*$/, "must be a positive integer in the asset's smallest unit");
 
 const schema = z.object({
-  PORT: z.coerce.number().int().min(1).max(65535).default(8402),
+  X402_GATEWAY_PORT: z.coerce.number().int().min(1).max(65535).default(8402),
   HEDERA_NETWORK: z
     .string()
     .default(HEDERA_TESTNET)
@@ -56,7 +56,7 @@ export function loadConfig(env: Record<string, string | undefined>): GatewayConf
   }
   const c = parsed.data;
   return {
-    port: c.PORT,
+    port: c.X402_GATEWAY_PORT,
     network: HEDERA_TESTNET,
     facilitatorUrl: c.X402_FACILITATOR_URL,
     payTo: c.X402_PAY_TO_ACCOUNT_ID,
