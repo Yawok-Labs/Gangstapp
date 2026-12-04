@@ -1,0 +1,96 @@
+.stage {
+  min-height: 100dvh;
+  background: linear-gradient(
+    180deg,
+    var(--color-sky-top) 0%,
+    var(--color-sky-mid) 25%,
+    var(--color-sky-low) 60%,
+    var(--color-sky-horizon) 100%
+  );
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-bottom: 24px;
+}
+
+.hero {
+  padding: 24px 16px 0;
+}
+
+.scene {
+  /* Full-bleed band on mobile. */
+  margin: 0;
+}
+
+.racing,
+.collection {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 0 12px;
+}
+
+/*
+ * Desktop stage: --u maps one reference pixel to the screen so the whole
+ * 1672×941 composition fits without scroll. Extra width extends the scene
+ * sideways; extra height opens more sky above the content (never cuts panels).
+ */
+@media (min-width: 1024px) and (min-height: 640px) {
+  :global(html),
+  :global(body) {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .stage {
+    --u: min(calc(100vw / 1672), calc(100dvh / 941));
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .main {
+    position: relative;
+    flex: 1;
+    display: block;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  /* Blocks are positioned on the reference grid, bottom-anchored. */
+  .hero,
+  .racing,
+  .collection {
+    position: absolute;
+    z-index: 2;
+    margin: 0;
+    padding: 0;
+    max-width: none;
+  }
+
+  .hero {
+    left: calc(50% - 836 * var(--u) + 52 * var(--u));
+    top: calc(100% - 823 * var(--u) + 27 * var(--u));
+    width: calc(780 * var(--u));
+  }
+
+  .racing {
+    left: calc(50% - 836 * var(--u) + 1152 * var(--u));
+    top: calc(100% - 823 * var(--u) + 20 * var(--u));
+    width: calc(500 * var(--u));
+  }
+
+  .collection {
+    left: calc(50% - 836 * var(--u) + 1152 * var(--u));
+    top: calc(100% - 823 * var(--u) + 430 * var(--u));
+    width: calc(500 * var(--u));
+  }
+
+  .scene {
+    z-index: 1;
+  }
+}

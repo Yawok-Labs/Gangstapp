@@ -1,0 +1,103 @@
+/*
+ * The canvas and art layer share one coordinate system (scene units = --u).
+ * --origin-x is where scene x = 0 lands inside the container.
+ */
+.scene {
+  --origin-x: 0px;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 800 / 523;
+  container-type: inline-size;
+  background: linear-gradient(
+    180deg,
+    var(--color-sky-low) 0%,
+    var(--color-sky-horizon) 60%,
+    #2a1240 100%
+  );
+}
+
+.canvas,
+.art {
+  /* Mobile crop: 800 scene units fill the container width. */
+  --u: calc(100cqw / 800);
+  position: absolute;
+  bottom: 0;
+  height: calc(823 * var(--u));
+}
+
+.canvas {
+  left: calc(var(--origin-x) - 800 * var(--u));
+  width: calc(3272 * var(--u));
+}
+
+.art {
+  left: var(--origin-x);
+  width: calc(1672 * var(--u));
+}
+
+.placement {
+  position: absolute;
+}
+
+.slot {
+  width: 100%;
+  height: 100%;
+}
+
+.twinkle {
+  animation: twinkle 3.2s steps(2, jump-none) infinite;
+}
+
+.zeppelin {
+  animation: float 7s ease-in-out infinite;
+}
+
+.zeppelinLetter {
+  font-family: var(--font-pixel), monospace;
+  font-weight: 700;
+  font-size: 40px;
+  fill: #f8a032;
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(-5px);
+  }
+  50% {
+    transform: translateY(5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .twinkle,
+  .zeppelin {
+    animation: none;
+  }
+}
+
+@media (min-width: 1024px) and (min-height: 640px) {
+  .scene {
+    --origin-x: calc(50% - 836 * var(--u));
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+    container-type: normal;
+    background: none;
+  }
+
+  .canvas,
+  .art {
+    --u: inherit;
+  }
+}
