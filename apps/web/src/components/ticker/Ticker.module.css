@@ -25,23 +25,19 @@
 .viewport {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
-  mask-image: linear-gradient(90deg, transparent, #000 2%, #000 98%, transparent);
+  overflow-x: auto;
+  scrollbar-width: none;
+  mask-image: linear-gradient(90deg, #000 96%, transparent);
 }
 
-.track {
-  display: flex;
-  width: max-content;
-  animation: marquee 60s linear infinite;
-}
-
-.viewport:hover .track {
-  animation-play-state: paused;
+.viewport:focus-visible {
+  outline: 2px solid var(--color-orange-400);
+  outline-offset: -2px;
 }
 
 .run {
   display: flex;
-  flex: none;
+  width: max-content;
 }
 
 .item {
@@ -66,30 +62,6 @@
   min-height: 7px;
   background: var(--color-orange-500);
   transform: rotate(45deg);
-}
-
-@keyframes marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .viewport {
-    overflow-x: auto;
-    mask-image: none;
-  }
-
-  .track {
-    animation: none;
-  }
-
-  .run[aria-hidden="true"] {
-    display: none;
-  }
 }
 
 @media (min-width: 1024px) and (min-height: 640px) {

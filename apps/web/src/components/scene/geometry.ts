@@ -18,9 +18,6 @@ export interface Star {
   x: number;
   y: number;
   size: number;
-  twinkle: boolean;
-  /** Animation delay in seconds, so stars do not blink in unison. */
-  delay: number;
 }
 
 export function buildStars(seed: number, count: number, maxY: number): Star[] {
@@ -29,8 +26,6 @@ export function buildStars(seed: number, count: number, maxY: number): Star[] {
     x: randomInt(random, SCENE.minX, SCENE_MAX_X),
     y: randomInt(random, 4, maxY),
     size: random() < 0.25 ? 3 : 2,
-    twinkle: random() < 0.3,
-    delay: Math.round(random() * 40) / 10,
   }));
 }
 

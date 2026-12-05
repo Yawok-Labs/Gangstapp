@@ -1,5 +1,3 @@
-import type { CSSProperties } from "react";
-
 import { pixelEllipse } from "@/lib/pixel";
 
 import {
@@ -149,7 +147,7 @@ function Zeppelin() {
   const outline = pixelEllipse(1035, 56, 96, 30, 4);
   const body = pixelEllipse(1035, 56, 92, 26, 4);
   return (
-    <g className={styles.zeppelin}>
+    <g>
       <polygon points="1004,92 1056,92 1000,332 872,332" fill="#ffd88a" opacity={0.14} />
       <polygon points="1016,92 1046,92 984,332 920,332" fill="#ffe8b0" opacity={0.1} />
       {outline.map((r) => (
@@ -218,12 +216,10 @@ export function SceneCanvas({ className }: SceneCanvasProps) {
           width={star.size}
           height={star.size}
           fill="#e8e8ff"
-          className={star.twinkle ? styles.twinkle : undefined}
-          style={star.twinkle ? ({ animationDelay: `${star.delay}s` } as CSSProperties) : undefined}
         />
       ))}
       {SPARKLES.map(({ x, y }) => (
-        <g key={`${x}-${y}`} fill="#f2f0ff" className={styles.twinkle}>
+        <g key={`${x}-${y}`} fill="#f2f0ff">
           <rect x={x - 1} y={y - 6} width={2} height={12} />
           <rect x={x - 6} y={y - 1} width={12} height={2} />
         </g>

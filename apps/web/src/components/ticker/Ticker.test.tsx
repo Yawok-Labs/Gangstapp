@@ -13,11 +13,9 @@ describe("Ticker", () => {
     expect(within(region).getByText("LIVE")).toBeInTheDocument();
   });
 
-  it("exposes each update once to assistive tech despite the duplicated loop", () => {
+  it("lists every update once, without a duplicated marquee copy", () => {
     render(<Ticker t={getDictionary().ticker} items={SAMPLE_TICKER} />);
-    const lists = screen.getAllByRole("list", { hidden: true });
-    expect(lists).toHaveLength(2);
-    expect(lists[1]).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getAllByRole("list")).toHaveLength(1);
     expect(screen.getAllByRole("listitem")).toHaveLength(SAMPLE_TICKER.length);
   });
 });
