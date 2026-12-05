@@ -6,10 +6,11 @@ import { parseArgs } from "node:util";
 
 import { x402Client } from "@x402/core/client";
 import type { PaymentPayload } from "@x402/core/types";
-import { createClientHederaSigner, inspectHederaTransaction, PrivateKey } from "@x402/hedera";
+import { createClientHederaSigner, inspectHederaTransaction } from "@x402/hedera";
 import { ExactHederaScheme } from "@x402/hedera/exact/client";
 
 import { HEDERA_TESTNET } from "../src/hedera.js";
+import { parsePrivateKey } from "../src/keys.js";
 
 export function requireEnv(name: string): string {
   const value = process.env[name]?.trim();
@@ -20,14 +21,7 @@ export function requireEnv(name: string): string {
   return value;
 }
 
-/** Parses a portal key: DER (`302…`), or raw hex with its type (ecdsa | ed25519). */
-export function parsePrivateKey(raw: string, type = "ecdsa"): PrivateKey {
-  const text = raw.replace(/^0x/, "");
-  if (text.startsWith("302")) return PrivateKey.fromStringDer(text);
-  if (type === "ed25519") return PrivateKey.fromStringED25519(text);
-  if (type === "ecdsa") return PrivateKey.fromStringECDSA(text);
-  throw new Error(`key type must be ecdsa or ed25519, got ${type}`);
-}
+export { parsePrivateKey } from "../src/keys.js";
 
 export interface Buyer {
   accountId: string;
