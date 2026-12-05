@@ -56,13 +56,22 @@ describe("idempotency keys", () => {
     expect(isValidIdempotencyKey("has spaces in it")).toBe(false);
   });
 
-  it("scopes ids by method and route", () => {
-    const context = (key?: string) => ({
+  it("scopes ids by method and concrete path, ignoring the route pattern", () => {
+    const context = (key?: string, routePattern?: string) => ({
       transportContext: {
-        request: { method: "GET", routePattern: "/r", adapter: { getHeader: () => key } },
+        request: {
+          method: "POST",
+          path: "/cards/12/buy",
+          ...(routePattern ? { routePattern } : {}),
+          adapter: { getHeader: () => key },
+        },
       },
     });
-    expect(idempotencyId(context("abcdefgh"))).toBe("GET /r\nabcdefgh");
+    // Verify hooks get routePattern, settle hooks do not: both must give the same id.
+    expect(idempotencyId(context("abcdefgh", "/cards/:serial/buy"))).toBe(
+      "POST /cards/12/buy\nabcdefgh",
+    );
+    expect(idempotencyId(context("abcdefgh"))).toBe("POST /cards/12/buy\nabcdefgh");
     expect(idempotencyId(context())).toBeUndefined();
     expect(idempotencyId({})).toBeUndefined();
   });

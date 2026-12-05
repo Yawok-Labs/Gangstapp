@@ -117,6 +117,14 @@ function transportOf(context: { transportContext?: unknown }): HttpTransport | u
   return transport && typeof transport === "object" ? transport : undefined;
 }
 
+/** Method and path of the request behind an x402 hook context (HTTP transport only). */
+export function requestRoute(context: {
+  transportContext?: unknown;
+}): { method: string; path: string } | undefined {
+  const request = transportOf(context)?.request;
+  return request?.path ? { method: request.method ?? "", path: request.path } : undefined;
+}
+
 /** Reads a request header from an x402 hook context (HTTP transport only). */
 export function requestHeader(
   context: { transportContext?: unknown },
@@ -130,8 +138,9 @@ export function idempotencyId(context: { transportContext?: unknown }): string |
   const key = requestHeader(context, IDEMPOTENCY_HEADER);
   if (!key) return undefined;
   const request = transportOf(context)?.request;
-  const route = request?.routePattern ?? request?.path ?? "";
-  return `${request?.method ?? ""} ${route}\n${key}`;
+  // The concrete path, not the route pattern: x402 passes `routePattern` to
+  // verify hooks but not to settle hooks, so a pattern would give two ids.
+  return `${request?.method ?? ""} ${request?.path ?? ""}\n${key}`;
 }
 
 export function isValidIdempotencyKey(key: string): boolean {
