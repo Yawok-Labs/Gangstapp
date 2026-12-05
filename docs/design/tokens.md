@@ -47,7 +47,7 @@ Silkscreen is wider than the label face in the reference, so label sizes are sli
 - Radii: `--radius-sm` 4px, `--radius-md` 6px, `--radius-lg` 10px (panels).
 - Buttons: solid bottom shadow (5u), pressed state moves 3u down.
 - Pixel art: SVG with `shape-rendering="crispEdges"`, `image-rendering: pixelated`; no soft gradients in drawn shapes (the sky is the only gradient).
-- Motion respects `prefers-reduced-motion` (ticker, stars, zeppelin, sprites).
+- No animation: the landing is static (ADR 0004). Hover/press transitions still honour `prefers-reduced-motion`.
 
 ## Design unit
 
