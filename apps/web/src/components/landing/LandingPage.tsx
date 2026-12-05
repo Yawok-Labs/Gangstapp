@@ -4,6 +4,7 @@ import { Navbar } from "@/components/navbar/Navbar";
 import { RacingRoom } from "@/components/racing/RacingRoom";
 import { Scene } from "@/components/scene/Scene";
 import { Ticker } from "@/components/ticker/Ticker";
+import { ACTIVE_NAV_KEY } from "@/config/navigation";
 import type { Dictionary } from "@/i18n";
 import {
   SAMPLE_AGENT_TOTAL,
@@ -28,7 +29,8 @@ export interface LandingPageProps {
 export function LandingPage({ t }: LandingPageProps) {
   return (
     <div className={styles.stage}>
-      <Navbar t={t} />
+      {/* The approved design highlights Racing Room on the landing; it is not the current page. */}
+      <Navbar t={t} active={ACTIVE_NAV_KEY} activeIsCurrentPage={false} />
 
       <main className={styles.main}>
         <div className={styles.hero}>

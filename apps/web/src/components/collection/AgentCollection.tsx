@@ -34,7 +34,6 @@ export function AgentCollection({ t, pendingLabel, agents, total }: AgentCollect
         <h2 id="agent-collection-title" className={styles.title}>
           {t.title}
         </h2>
-        {/* TODO(routes): /collection does not exist yet. */}
         <Link href="/collection" prefetch={false} className={styles.seeAll}>
           {format(t.seeAll, { count: total })}
           <span aria-hidden="true">{" →"}</span>
@@ -63,9 +62,9 @@ export function AgentCollection({ t, pendingLabel, agents, total }: AgentCollect
                 <span className="sr-only">{", "}</span>
                 <span>{agent.rating}</span>
               </p>
-              {/* TODO(marketplace): open NFT detail / purchase flow (CLAUDE.md §4.1). Prices are not defined yet. */}
-              <button
-                type="button"
+              <Link
+                href="/collection"
+                prefetch={false}
                 className={styles.price}
                 aria-label={`${agent.name}: ${t.priceLabel}`}
               >
@@ -75,7 +74,7 @@ export function AgentCollection({ t, pendingLabel, agents, total }: AgentCollect
                   palette={HBAR_COIN.palette}
                   className={styles.hbar}
                 />
-              </button>
+              </Link>
             </article>
           </li>
         ))}

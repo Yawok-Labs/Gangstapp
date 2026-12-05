@@ -2,7 +2,7 @@ import { Fragment } from "react";
 
 import { PixelArt } from "@/components/pixel/PixelArt";
 import { AGENT_CARD, CHECKERED_FLAGS } from "@/components/pixel/sprites";
-import { Button } from "@/components/ui/Button";
+import { ButtonLink } from "@/components/ui/Button";
 import type { Dictionary } from "@/i18n";
 
 import styles from "./Hero.module.css";
@@ -53,8 +53,8 @@ export function Hero({ t }: HeroProps) {
       </p>
 
       <div className={styles.actions}>
-        {/* TODO(marketplace): link to the NFT marketplace once it exists. */}
-        <Button
+        <ButtonLink
+          href="/collection"
           variant="primary"
           className={styles.cta}
           icon={
@@ -66,9 +66,9 @@ export function Hero({ t }: HeroProps) {
           }
         >
           {t.ctaBuy}
-        </Button>
-        {/* TODO(racing): link to the Racing Room page once it exists. */}
-        <Button
+        </ButtonLink>
+        <ButtonLink
+          href="/racing"
           variant="secondary"
           className={`${styles.cta} ${styles.ctaRacing}`}
           icon={
@@ -80,7 +80,7 @@ export function Hero({ t }: HeroProps) {
           }
         >
           {t.ctaRacing}
-        </Button>
+        </ButtonLink>
       </div>
     </section>
   );

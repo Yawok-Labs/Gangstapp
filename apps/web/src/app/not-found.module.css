@@ -1,0 +1,21 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.title {
+  font-family: var(--font-pixel), monospace;
+  font-size: clamp(32px, 6vw, 56px);
+}
+
+.lead {
+  font-size: 18px;
+  color: var(--color-text-muted);
+}
+
+.back {
+  height: 48px;
+  padding: 0 20px;
+}

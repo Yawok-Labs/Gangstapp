@@ -7,10 +7,10 @@ import { SAMPLE_TICKER } from "@/mocks/landing";
 import { Ticker } from "./Ticker";
 
 describe("Ticker", () => {
-  it("renders a labelled region with the LIVE badge", () => {
+  it("renders a labelled region with the NEWS badge", () => {
     render(<Ticker t={getDictionary().ticker} items={SAMPLE_TICKER} />);
-    const region = screen.getByRole("region", { name: "Live race and family updates" });
-    expect(within(region).getByText("LIVE")).toBeInTheDocument();
+    const region = screen.getByRole("region", { name: "Gangstapp announcements" });
+    expect(within(region).getByText("NEWS")).toBeInTheDocument();
   });
 
   it("lists every update once, without a duplicated marquee copy", () => {

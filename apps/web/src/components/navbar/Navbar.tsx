@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArtSlot } from "@/components/art/ArtSlot";
 import { PixelArt } from "@/components/pixel/PixelArt";
 import { HAT_LOGO, ORNAMENT } from "@/components/pixel/sprites";
-import { ACTIVE_NAV_KEY, NAV_ITEMS } from "@/config/navigation";
+import { NAV_ITEMS, type NavKey } from "@/config/navigation";
 import type { Dictionary } from "@/i18n";
 import { resolveArt } from "@/lib/art.server";
 
@@ -12,14 +12,19 @@ import { NavMenu } from "./NavMenu";
 
 export interface NavbarProps {
   t: Dictionary;
+  /** Section shown as selected. */
+  active?: NavKey;
+  /** True when `active` is the page being viewed (sets aria-current). */
+  activeIsCurrentPage?: boolean;
 }
 
-export function Navbar({ t }: NavbarProps) {
+export function Navbar({ t, active, activeIsCurrentPage = true }: NavbarProps) {
   const logoArt = resolveArt("logoHat");
   const links = NAV_ITEMS.map((item) => ({
     href: item.href,
     label: t.nav.links[item.key],
-    active: item.key === ACTIVE_NAV_KEY,
+    active: item.key === active,
+    current: activeIsCurrentPage && item.key === active,
   }));
 
   return (
@@ -49,6 +54,7 @@ export function Navbar({ t }: NavbarProps) {
           network={t.nav.network}
           networkLabel={t.nav.networkLabel}
           connectWallet={t.nav.connectWallet}
+          connectWalletSoon={t.nav.connectWalletSoon}
           openMenu={t.nav.openMenu}
           closeMenu={t.nav.closeMenu}
         />

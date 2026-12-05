@@ -4,7 +4,6 @@ export type NavKey = keyof Dictionary["nav"]["links"];
 
 export interface NavItem {
   key: NavKey;
-  /** TODO(routes): these pages do not exist yet (CLAUDE.md §13). */
   href: string;
 }
 

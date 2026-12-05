@@ -39,12 +39,7 @@
  * sideways; extra height opens more sky above the content (never cuts panels).
  */
 @media (min-width: 1024px) and (min-height: 640px) {
-  :global(html),
-  :global(body) {
-    height: 100%;
-    overflow: hidden;
-  }
-
+  /* The stage is exactly one viewport tall; no global overflow rules, so other pages scroll. */
   .stage {
     --u: min(calc(100vw / 1672), calc(100dvh / 941));
     display: flex;

@@ -10,7 +10,10 @@ import styles from "./Navbar.module.css";
 export interface NavMenuLink {
   href: string;
   label: string;
+  /** Highlighted in the design. */
   active: boolean;
+  /** The page being viewed. */
+  current: boolean;
 }
 
 export interface NavMenuProps {
@@ -19,6 +22,8 @@ export interface NavMenuProps {
   network: string;
   networkLabel: string;
   connectWallet: string;
+  /** Explains why the wallet button is disabled. */
+  connectWalletSoon: string;
   openMenu: string;
   closeMenu: string;
 }
@@ -33,6 +38,7 @@ export function NavMenu({
   network,
   networkLabel,
   connectWallet,
+  connectWalletSoon,
   openMenu,
   closeMenu,
 }: NavMenuProps) {
@@ -71,6 +77,7 @@ export function NavMenu({
                   prefetch={false}
                   className={styles.link}
                   data-active={link.active}
+                  aria-current={link.current ? "page" : undefined}
                   onClick={() => setOpen(false)}
                 >
                   {link.label}
@@ -85,10 +92,19 @@ export function NavMenu({
             <span className="sr-only">{networkLabel}</span>
             <span aria-hidden="true">{network}</span>
           </span>
-          {/* TODO(wallet): open the Hedera WalletConnect flow (CLAUDE.md §8). */}
-          <Button variant="primary" className={styles.connect}>
+          {/* Wallet login (CLAUDE.md §8) is not built yet: say so instead of a dead button. */}
+          <Button
+            variant="primary"
+            className={styles.connect}
+            disabled
+            title={connectWalletSoon}
+            aria-describedby={`${panelId}-wallet-soon`}
+          >
             {connectWallet}
           </Button>
+          <span id={`${panelId}-wallet-soon`} className="sr-only">
+            {connectWalletSoon}
+          </span>
         </div>
       </div>
     </>
