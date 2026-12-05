@@ -15,7 +15,7 @@ Decisions taken on 2026-12-05 (team):
 1. [x] Web: no dead links. Pages that are not built yet say so honestly; sample data is labelled.
 2. [x] Agent account and HTS NFT collection on testnet (create token, mint the editions, metadata served by the web). **Done:** agent `0.0.11750901`, collection `0.0.11750923` (23 one-of-ones minted, docs/nft/README.md). Duplicate `0.0.11750928` created by mistake and deleted.
 3. [x] Gateway: free catalog + paid NFT purchase over x402 (precheck association **before** charging, transfer after settle, delivery status, no double charge). **Done:** ADR 0005, first testnet sale in docs/nft/README.md. Buyers must be pre-associated (auto-association fee would exceed the price).
-4. [ ] Gateway: paid report over x402 (0.1 ℏ), with a free sample.
+4. [x] Gateway: paid report over x402 (0.1 ℏ), with a free sample. **Done:** account health report from public Mirror Node data (docs/services/account-health-report.md).
 5. [ ] Web: Developers page (discovery, curl, x402 flow, testnet setup) and Collection page with live availability.
 6. [ ] Deploy (Vercel + Railway), end-to-end purchase from an account that is not the agent's, Discord announcement.
 

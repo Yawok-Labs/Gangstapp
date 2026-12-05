@@ -31,6 +31,8 @@ The x402 hooks that make this possible exist only in the TypeScript SDK.
   - The key is held only by the treasury. It never goes into config objects or logs.
 - **Orders** are in memory, with an optional append-only JSONL file (`X402_ORDERS_FILE`) so paid orders survive a restart and their delivery resumes.
 
+The paid account health report (docs/services/account-health-report.md) follows the same temporary exception: `services/x402-gateway/src/reports/`.
+
 ## Consequences
 
 - This breaks the "narrow gateway" rule from ADR 0003 on purpose, as a temporary exception. Moving orders and the ledger to Go plus Postgres is in the backlog.
