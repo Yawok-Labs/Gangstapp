@@ -4,25 +4,30 @@ import { CardGrid } from "@/components/catalog/CardGrid";
 import styles from "@/components/page/Content.module.css";
 import { PageShell } from "@/components/page/PageShell";
 import { ButtonLink } from "@/components/ui/Button";
-import { format, getDictionary } from "@/i18n";
+import { format, localeOf, localePath } from "@/i18n";
+import { currentDictionary, pageMetadata } from "@/i18n/server";
 import { fetchCollection, gatewayUrl } from "@/lib/gateway.server";
 
-const t = getDictionary();
+const PATH = "/collection";
 
-export const metadata: Metadata = {
-  title: `${t.pages.collection.title} — Gangstapp`,
-  description: t.pages.collection.lead,
-};
+export function generateMetadata(): Promise<Metadata> {
+  return pageMetadata(PATH, (t) => ({
+    title: `${t.pages.collection.title} — Gangstapp`,
+    description: t.pages.collection.lead,
+  }));
+}
 
 /** Availability changes with every sale: re-read the gateway at most every 15 s. */
 export const revalidate = 15;
 
 export default async function CollectionPage() {
+  const t = await currentDictionary();
+  const locale = localeOf(t);
   const c = t.pages.collection;
   const live = await fetchCollection();
 
   return (
-    <PageShell t={t} active="collection">
+    <PageShell t={t} active="collection" path={PATH}>
       <div className={styles.page}>
         <section className={styles.intro} aria-labelledby="page-title">
           <p className={styles.badge}>{t.pages.live.testnetBadge}</p>
@@ -72,13 +77,13 @@ export default async function CollectionPage() {
         )}
 
         <div className={styles.actions}>
-          <ButtonLink href="/developers#buy-a-card" className={styles.action}>
+          <ButtonLink href={localePath(locale, "/developers#buy-a-card")} className={styles.action}>
             {c.howToBuy}
           </ButtonLink>
         </div>
         <p className={styles.muted}>{c.collectible}</p>
 
-        <CardGrid t={c} {...(live ? { live: live.cards } : {})} />
+        <CardGrid t={t} {...(live ? { live: live.cards } : {})} />
       </div>
     </PageShell>
   );

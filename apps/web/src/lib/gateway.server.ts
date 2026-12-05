@@ -35,6 +35,8 @@ export interface ReportSample {
   feesHbar: string;
   netHbar: string;
   transactions: number;
+  failed: number;
+  runwayDays: number | null;
   signals: { level: string; code: string; message: string }[];
 }
 
@@ -118,6 +120,8 @@ export function parseReportSample(body: unknown): ReportSample | undefined {
     transactions: num(r.activity.transactions),
   };
   if (Object.values(sample).some((value) => value === undefined)) return undefined;
+  const failed = num(r.activity.failed) ?? 0;
+  const runwayDays = num(r.activity.runwayDays) ?? null;
   const signals = Array.isArray(r.signals)
     ? r.signals.filter(isRecord).map((s) => ({
         level: str(s.level) ?? "info",
@@ -125,7 +129,12 @@ export function parseReportSample(body: unknown): ReportSample | undefined {
         message: str(s.message) ?? "",
       }))
     : [];
-  return { ...(sample as Omit<ReportSample, "signals">), signals };
+  return {
+    ...(sample as Omit<ReportSample, "signals" | "failed" | "runwayDays">),
+    failed,
+    runwayDays,
+    signals,
+  };
 }
 
 async function getJson(path: string, revalidate: number): Promise<unknown> {

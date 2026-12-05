@@ -9,15 +9,18 @@ import {
   checkSnippet,
   reportSnippet,
 } from "@/content/developerSnippets";
-import { format, getDictionary } from "@/i18n";
+import { format } from "@/i18n";
+import { currentDictionary, pageMetadata } from "@/i18n/server";
 import { fetchCollection, fetchReportSample, gatewayUrl } from "@/lib/gateway.server";
 
-const t = getDictionary();
+const PATH = "/developers";
 
-export const metadata: Metadata = {
-  title: `${t.pages.developers.title} — Gangstapp`,
-  description: t.pages.developers.lead,
-};
+export function generateMetadata(): Promise<Metadata> {
+  return pageMetadata(PATH, (t) => ({
+    title: `${t.pages.developers.title} — Gangstapp`,
+    description: t.pages.developers.lead,
+  }));
+}
 
 export const revalidate = 60;
 
@@ -34,6 +37,7 @@ function Code({ children }: { children: string }) {
 }
 
 export default async function DevelopersPage() {
+  const t = await currentDictionary();
   const d = t.pages.developers;
   const s = d.services;
   const [collection, sample] = await Promise.all([fetchCollection(), fetchReportSample()]);
@@ -65,7 +69,7 @@ export default async function DevelopersPage() {
   ];
 
   return (
-    <PageShell t={t} active="developers">
+    <PageShell t={t} active="developers" path={PATH}>
       <div className={styles.page}>
         <section className={styles.intro} aria-labelledby="page-title">
           <p className={styles.badge}>{t.pages.live.testnetBadge}</p>

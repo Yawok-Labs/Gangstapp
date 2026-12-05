@@ -77,6 +77,11 @@ export function mountReportRoutes(app: Hono, deps: ReportDeps): void {
           at: now().getTime(),
           body: {
             sample: true,
+            price: {
+              asset: "HBAR",
+              tinybar: config.priceTinybar,
+              hbar: hbarString(BigInt(config.priceTinybar)),
+            },
             note: `Free sample: the report of the Gangstapp agent's own account. Any account costs ${hbarString(BigInt(config.priceTinybar))} HBAR at GET ${REPORT_PATH}?account=0.0.x (x402).`,
             report,
           },

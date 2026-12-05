@@ -4,7 +4,7 @@ import { ArtSlot } from "@/components/art/ArtSlot";
 import { PixelArt } from "@/components/pixel/PixelArt";
 import { HBAR_COIN } from "@/components/pixel/sprites";
 import type { ArtKey } from "@/config/art";
-import { format, type Dictionary } from "@/i18n";
+import { type Dictionary, format, type Locale, localePath } from "@/i18n";
 import { resolveArt } from "@/lib/art.server";
 import type { AgentCard } from "@/mocks/landing";
 
@@ -21,9 +21,11 @@ export interface AgentCollectionProps {
   pendingLabel: string;
   agents: readonly AgentCard[];
   total: number;
+  locale: Locale;
 }
 
-export function AgentCollection({ t, pendingLabel, agents, total }: AgentCollectionProps) {
+export function AgentCollection({ t, pendingLabel, agents, total, locale }: AgentCollectionProps) {
+  const collectionHref = localePath(locale, "/collection");
   return (
     <section
       className={styles.panel}
@@ -34,7 +36,7 @@ export function AgentCollection({ t, pendingLabel, agents, total }: AgentCollect
         <h2 id="agent-collection-title" className={styles.title}>
           {t.title}
         </h2>
-        <Link href="/collection" prefetch={false} className={styles.seeAll}>
+        <Link href={collectionHref} prefetch={false} className={styles.seeAll}>
           {format(t.seeAll, { count: total })}
           <span aria-hidden="true">{" →"}</span>
         </Link>
@@ -63,7 +65,7 @@ export function AgentCollection({ t, pendingLabel, agents, total }: AgentCollect
                 <span>{agent.rating}</span>
               </p>
               <Link
-                href="/collection"
+                href={collectionHref}
                 prefetch={false}
                 className={styles.price}
                 aria-label={`${agent.name}: ${t.priceLabel}`}

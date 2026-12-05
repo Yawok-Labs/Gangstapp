@@ -3,27 +3,41 @@ import type { Metadata } from "next";
 import styles from "@/components/page/Content.module.css";
 import { PageShell } from "@/components/page/PageShell";
 import { ButtonLink } from "@/components/ui/Button";
-import { format, getDictionary } from "@/i18n";
+import { format, localeOf, localePath } from "@/i18n";
+import { currentDictionary, pageMetadata } from "@/i18n/server";
 import { reportRequest } from "@/content/developerSnippets";
 import { fetchReportSample, gatewayUrl } from "@/lib/gateway.server";
 
-const t = getDictionary();
+const PATH = "/reports";
 
-export const metadata: Metadata = {
-  title: `${t.pages.reports.title} — Gangstapp`,
-  description: t.pages.reports.lead,
-};
+export function generateMetadata(): Promise<Metadata> {
+  return pageMetadata(PATH, (t) => ({
+    title: `${t.pages.reports.title} — Gangstapp`,
+    description: t.pages.reports.lead,
+  }));
+}
 
 export const revalidate = 60;
 
 export default async function ReportsPage() {
+  const t = await currentDictionary();
+  const locale = localeOf(t);
   const r = t.pages.reports;
   const sample = await fetchReportSample();
   const base = gatewayUrl();
+  const signalText = (signal: { code: string; message: string }) => {
+    const template = (r.signalMessages as Record<string, string | undefined>)[signal.code];
+    return template
+      ? format(template, {
+          days: sample?.runwayDays ?? "?",
+          failed: sample?.failed ?? "?",
+        })
+      : signal.message;
+  };
   const hbar = (value: string) => format(t.pages.live.hbar, { value });
 
   return (
-    <PageShell t={t} active="reports">
+    <PageShell t={t} active="reports" path={PATH}>
       <div className={styles.page}>
         <section className={styles.intro} aria-labelledby="page-title">
           <p className={styles.badge}>{t.pages.live.testnetBadge}</p>
@@ -82,7 +96,7 @@ export default async function ReportsPage() {
                 <ul className={`${styles.list} ${styles.bullets}`}>
                   {sample.signals.map((signal) => (
                     <li key={signal.code}>
-                      <code className={styles.inline}>{signal.code}</code> {signal.message}
+                      <code className={styles.inline}>{signal.code}</code> {signalText(signal)}
                     </li>
                   ))}
                 </ul>
@@ -114,7 +128,7 @@ export default async function ReportsPage() {
             <code>{reportRequest(base ?? "https://<gateway-url>")}</code>
           </pre>
           <div className={styles.actions}>
-            <ButtonLink href="/developers#report" className={styles.action}>
+            <ButtonLink href={localePath(locale, "/developers#report")} className={styles.action}>
               {r.docs}
             </ButtonLink>
             {base ? (

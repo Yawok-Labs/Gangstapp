@@ -44,7 +44,8 @@
 
 .titleLine {
   display: block;
-  white-space: nowrap;
+  /* May wrap on small screens: translations are longer than the English copy. */
+  overflow-wrap: break-word;
 }
 
 .titleAccent {
@@ -108,6 +109,10 @@
     height: calc(34 * var(--u));
     padding: 0 calc(10 * var(--u));
     font-size: calc(14.5 * var(--u));
+  }
+
+  .titleLine {
+    white-space: nowrap;
   }
 
   .title {

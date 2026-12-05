@@ -9,14 +9,16 @@ import styles from "./PageShell.module.css";
 export interface PageShellProps {
   t: Dictionary;
   active?: NavKey;
+  /** Path of the page without locale prefix, e.g. "/collection". */
+  path: string;
   children: ReactNode;
 }
 
 /** Layout for every page except the landing stage: navbar, scrolling content, testnet notice. */
-export function PageShell({ t, active, children }: PageShellProps) {
+export function PageShell({ t, active, path, children }: PageShellProps) {
   return (
     <div className={styles.shell}>
-      <Navbar t={t} active={active} />
+      <Navbar t={t} active={active} path={path} />
       <main className={styles.main}>{children}</main>
       <footer className={styles.footer}>
         <p>{t.pages.testnet}</p>

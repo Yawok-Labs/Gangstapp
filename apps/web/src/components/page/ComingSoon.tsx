@@ -1,12 +1,12 @@
 import { ButtonLink } from "@/components/ui/Button";
-import type { Dictionary } from "@/i18n";
+import { type Dictionary, localeOf, localePath } from "@/i18n";
 
 import styles from "./ComingSoon.module.css";
 
 export type ComingSoonStatus = "inProgress" | "planned";
 
 export interface ComingSoonProps {
-  t: Dictionary["pages"];
+  t: Dictionary;
   title: string;
   lead: string;
   items: readonly string[];
@@ -14,7 +14,8 @@ export interface ComingSoonProps {
 }
 
 /** Honest placeholder for a section that is not built yet: what it is and what will be here. */
-export function ComingSoon({ t, title, lead, items, status }: ComingSoonProps) {
+export function ComingSoon({ t: dictionary, title, lead, items, status }: ComingSoonProps) {
+  const t = dictionary.pages;
   return (
     <section className={styles.section} aria-labelledby="page-title">
       <p className={styles.status} data-status={status}>
@@ -32,7 +33,11 @@ export function ComingSoon({ t, title, lead, items, status }: ComingSoonProps) {
         ))}
       </ul>
 
-      <ButtonLink href="/" variant="outline" className={styles.back}>
+      <ButtonLink
+        href={localePath(localeOf(dictionary), "/")}
+        variant="outline"
+        className={styles.back}
+      >
         {t.backHome}
       </ButtonLink>
     </section>

@@ -2,13 +2,13 @@ import Image from "next/image";
 
 import { CHARACTERS, imagePath } from "@gangstapp/collection";
 
-import { format, type Dictionary } from "@/i18n";
+import { type Dictionary, format, roleLabel, speciesLabel } from "@/i18n";
 import type { LiveCard } from "@/lib/gateway.server";
 
 import styles from "./CardGrid.module.css";
 
 export interface CardGridProps {
-  t: Dictionary["pages"]["collection"];
+  t: Dictionary;
   /** Live statuses by serial; undefined when the gateway is unavailable. */
   live?: readonly LiveCard[];
 }
@@ -16,7 +16,8 @@ export interface CardGridProps {
 const hashscanAccount = (id: string) => `https://hashscan.io/testnet/account/${id}`;
 
 /** The 23 Agent Cards with their on-chain status (or "unknown" when not available). */
-export function CardGrid({ t, live }: CardGridProps) {
+export function CardGrid({ t: dictionary, live }: CardGridProps) {
+  const t = dictionary.pages.collection;
   const bySerial = new Map(live?.map((card) => [card.serial, card]));
   return (
     <ul className={styles.grid}>
@@ -29,7 +30,10 @@ export function CardGrid({ t, live }: CardGridProps) {
               <div className={styles.portrait}>
                 <Image
                   src={imagePath(character)}
-                  alt={`${character.name}, a ${character.species.toLowerCase()}`}
+                  alt={format(t.portraitAlt, {
+                    name: character.name,
+                    species: speciesLabel(dictionary, character.species),
+                  })}
                   width={136}
                   height={136}
                   className={styles.art}
@@ -42,7 +46,7 @@ export function CardGrid({ t, live }: CardGridProps) {
                 {character.name}
               </h2>
               <p className={styles.role}>
-                {character.role} · {character.crew}
+                {roleLabel(dictionary, character.role)} · {character.crew}
               </p>
               <p className={styles.status} data-status={status}>
                 {t.status[status]}

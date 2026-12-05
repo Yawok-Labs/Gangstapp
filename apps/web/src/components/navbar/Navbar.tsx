@@ -4,7 +4,7 @@ import { ArtSlot } from "@/components/art/ArtSlot";
 import { PixelArt } from "@/components/pixel/PixelArt";
 import { HAT_LOGO, ORNAMENT } from "@/components/pixel/sprites";
 import { NAV_ITEMS, type NavKey } from "@/config/navigation";
-import type { Dictionary } from "@/i18n";
+import { type Dictionary, localeOf, localePath, otherLocale } from "@/i18n";
 import { resolveArt } from "@/lib/art.server";
 
 import styles from "./Navbar.module.css";
@@ -16,12 +16,16 @@ export interface NavbarProps {
   active?: NavKey;
   /** True when `active` is the page being viewed (sets aria-current). */
   activeIsCurrentPage?: boolean;
+  /** Path of the current page without locale prefix (for the language switcher). */
+  path?: string;
 }
 
-export function Navbar({ t, active, activeIsCurrentPage = true }: NavbarProps) {
+export function Navbar({ t, active, activeIsCurrentPage = true, path = "/" }: NavbarProps) {
   const logoArt = resolveArt("logoHat");
+  const locale = localeOf(t);
+  const target = otherLocale(locale);
   const links = NAV_ITEMS.map((item) => ({
-    href: item.href,
+    href: localePath(locale, item.href),
     label: t.nav.links[item.key],
     active: item.key === active,
     current: activeIsCurrentPage && item.key === active,
@@ -30,7 +34,7 @@ export function Navbar({ t, active, activeIsCurrentPage = true }: NavbarProps) {
   return (
     <header className={styles.header}>
       <div className={styles.inner}>
-        <Link href="/" className={styles.brand} aria-label={t.nav.home}>
+        <Link href={localePath(locale, "/")} className={styles.brand} aria-label={t.nav.home}>
           {logoArt.available ? (
             <ArtSlot
               art={logoArt}
@@ -50,6 +54,12 @@ export function Navbar({ t, active, activeIsCurrentPage = true }: NavbarProps) {
 
         <NavMenu
           links={links}
+          language={{
+            href: localePath(target, path),
+            label: t.lang.switchTo,
+            ariaLabel: t.lang.switchLabel,
+            hrefLang: target,
+          }}
           navLabel={t.nav.label}
           network={t.nav.network}
           networkLabel={t.nav.networkLabel}

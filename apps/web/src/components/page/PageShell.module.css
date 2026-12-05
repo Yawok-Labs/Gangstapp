@@ -29,3 +29,13 @@
   text-transform: uppercase;
   color: var(--color-text-muted);
 }
+
+/*
+ * Desktop navbar is laid out on the 1672px reference grid: scale the design
+ * unit with the viewport (as the landing does) so it never overflows.
+ */
+@media (min-width: 1024px) and (min-height: 640px) {
+  .shell {
+    --u: min(1px, calc(100vw / 1672));
+  }
+}

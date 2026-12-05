@@ -73,6 +73,7 @@ describe("account health report", () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toMatchObject({
       sample: true,
+      price: { tinybar: PRICE, hbar: "0.1" },
       report: { kind: "gangstapp.account-health", account: AGENT },
     });
   });

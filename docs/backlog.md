@@ -19,6 +19,8 @@ Decisions taken on 2026-12-05 (team):
 5. [x] Web: Developers page (discovery, curl, x402 flow, testnet setup) and Collection page with live availability. **Done:** also a Reports page with the live free sample. Pages read the gateway from `NEXT_PUBLIC_GATEWAY_URL` (set it on Vercel after the Railway deploy).
 6. [ ] Deploy (Vercel + Railway), end-to-end purchase from an account that is not the agent's, Discord announcement.
 
+5b. [x] Web in English and Spanish: English at the root, Spanish under `/es`, EN/ES switcher (ADR 0006). Also fixes the inner-page navbar overflow at ~1280px.
+
 ## Next — track requirements (Hedera "Most Profitable Agent")
 
 - [ ] Ledger of income and costs per agent (Go + Postgres), fed by gateway receipts; separate funding/faucet from revenue.
@@ -33,7 +35,7 @@ Decisions taken on 2026-12-05 (team):
 - [ ] Wallet login on web (HashPack / WalletConnect, challenge + signature verified in Go).
 - [ ] Authenticated web area: My Dashboard, My NFTs, transaction history, profile.
 - [ ] OpenAPI contract (`docs/api/openapi.yaml`) and generated `packages/api-client` (the web validates gateway responses by hand in `apps/web/src/lib/gateway.server.ts` until then).
-- [ ] Navbar at ~1280px: "Racing Room" wraps and "Developers" touches the TESTNET badge.
+- [ ] Review the Spanish copy (ADR 0006) with a native speaker, especially the hero ("Haz tu jugada") and card roles.
 - [ ] Mobile app (Expo) after PoC A (HashPack deep links).
 - [ ] Review the Night Crew roles/descriptions drafted in `packages/collection`.
 - [ ] Design: final fonts, review hero copy ("race for rewards", "HIGHER STAKES") against the simulation positioning.
