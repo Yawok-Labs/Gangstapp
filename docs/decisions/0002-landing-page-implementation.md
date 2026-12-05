@@ -1,6 +1,6 @@
 # ADR 0002 — Landing page implementation
 
-- **Status:** Accepted
+- **Status:** Accepted (art and motion amended by [ADR 0004](./0004-static-landing-art.md))
 - **Date:** 2026-12-04
 
 ## Context

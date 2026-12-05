@@ -4,12 +4,10 @@ import { DESKTOP_VIEWPORTS, MOBILE_VIEWPORT } from "./viewports";
 
 /**
  * Captures the landing at every target resolution for visual comparison with
- * docs/design/reference/landing-desktop.png. Animations are frozen so captures
+ * docs/design/reference/landing-desktop.png. The landing is static, so captures
  * are stable. Output: apps/web/screenshots/*.png (git-ignored).
  */
 test.describe("landing screenshots", () => {
-  test.use({ reducedMotion: "reduce" });
-
   for (const viewport of [...DESKTOP_VIEWPORTS, MOBILE_VIEWPORT]) {
     test(viewport.name, async ({ page }) => {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });

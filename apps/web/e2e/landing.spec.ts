@@ -138,14 +138,14 @@ test.describe("accessibility basics", () => {
     expect(unnamedImages).toBe(0);
   });
 
-  test("ticker stops moving under reduced motion", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
+  test("the landing is static: nothing is animated", async ({ page }) => {
     await page.goto("/");
-    const animation = await page
-      .getByRole("region", { name: "Live race and family updates" })
-      .locator("div > div")
-      .first()
-      .evaluate((el) => getComputedStyle(el).animationName);
-    expect(animation).toBe("none");
+    const animated = await page.evaluate(
+      () =>
+        [...document.querySelectorAll("*")].filter(
+          (el) => getComputedStyle(el).animationName !== "none",
+        ).length,
+    );
+    expect(animated).toBe(0);
   });
 });

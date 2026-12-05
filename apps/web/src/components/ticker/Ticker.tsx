@@ -10,38 +10,29 @@ export interface TickerProps {
   items: readonly TickerItem[];
 }
 
-function TickerRun({ items, hidden }: { items: readonly TickerItem[]; hidden?: boolean }) {
-  return (
-    <ul className={styles.run} aria-hidden={hidden || undefined}>
-      {items.map((item) => (
-        <li key={item.id} className={styles.item}>
-          {item.segments.map((segment, index) => (
-            <Fragment key={segment.text}>
-              {index > 0 ? " " : null}
-              <span data-tone={segment.tone}>{segment.text}</span>
-            </Fragment>
-          ))}
-          <span className={styles.diamond} aria-hidden="true" />
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 /**
- * Infinite marquee. The content is rendered twice so the loop is seamless; the
- * copy is hidden from assistive tech. Under reduced motion it becomes a static,
- * horizontally scrollable strip.
+ * Static strip of updates. When they do not fit, the strip scrolls
+ * horizontally (keyboard focusable, so it is reachable without a pointer).
  */
 export function Ticker({ t, items }: TickerProps) {
   return (
     <section className={styles.ticker} aria-label={t.label}>
       <span className={styles.live}>{t.live}</span>
-      <div className={styles.viewport}>
-        <div className={styles.track}>
-          <TickerRun items={items} />
-          <TickerRun items={items} hidden />
-        </div>
+      {/* Focusable so keyboard users can scroll it (WCAG 2.1.1). */}
+      <div className={styles.viewport} tabIndex={0}>
+        <ul className={styles.run}>
+          {items.map((item) => (
+            <li key={item.id} className={styles.item}>
+              {item.segments.map((segment, index) => (
+                <Fragment key={segment.text}>
+                  {index > 0 ? " " : null}
+                  <span data-tone={segment.tone}>{segment.text}</span>
+                </Fragment>
+              ))}
+              <span className={styles.diamond} aria-hidden="true" />
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

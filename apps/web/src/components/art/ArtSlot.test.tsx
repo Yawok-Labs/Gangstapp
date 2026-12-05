@@ -6,37 +6,23 @@ import type { ResolvedArt } from "@/lib/art.server";
 
 import { ArtSlot } from "./ArtSlot";
 
-const base: ResolvedArt = { ...ART.horse1, key: "horse1", available: false };
+const base: ResolvedArt = { ...ART.racehorses, key: "racehorses", available: false };
 
 describe("ArtSlot", () => {
   it("shows a labelled placeholder naming the expected file when art is missing", () => {
-    render(<ArtSlot art={base} alt="Horse one" pendingLabel="Art pending" />);
-    const slot = screen.getByRole("img", { name: "Horse one" });
+    render(<ArtSlot art={base} alt="Racehorses" pendingLabel="Art pending" />);
+    const slot = screen.getByRole("img", { name: "Racehorses" });
     expect(slot).toHaveAttribute("data-state", "pending");
-    expect(slot).toHaveTextContent("art/scene/horse-1.png");
+    expect(slot).toHaveTextContent("art/scene/racehorses.webp");
     expect(slot).toHaveTextContent("Art pending");
   });
 
   it("renders the image when the file is available", () => {
     render(
-      <ArtSlot art={{ ...base, available: true }} alt="Horse one" pendingLabel="Art pending" />,
+      <ArtSlot art={{ ...base, available: true }} alt="Racehorses" pendingLabel="Art pending" />,
     );
-    const img = screen.getByRole("img", { name: "Horse one" });
+    const img = screen.getByRole("img", { name: "Racehorses" });
     expect(img.tagName).toBe("IMG");
-    expect(img.getAttribute("src")).toContain("/art/scene/horse-1.png");
-  });
-
-  it("animates sprite sheets with one step per frame", () => {
-    render(
-      <ArtSlot
-        art={{ ...base, available: true, sprite: { frames: 6, fps: 12 } }}
-        alt="Horse one"
-        pendingLabel="Art pending"
-      />,
-    );
-    const sprite = screen.getByRole("img", { name: "Horse one" });
-    expect(sprite).toHaveAttribute("data-state", "sprite");
-    expect(sprite.style.getPropertyValue("--sprite-frames")).toBe("6");
-    expect(sprite.style.getPropertyValue("--sprite-duration")).toBe("0.5s");
+    expect(img.getAttribute("src")).toContain("/art/scene/racehorses.webp");
   });
 });

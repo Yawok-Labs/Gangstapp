@@ -44,46 +44,11 @@
   height: 100%;
 }
 
-.twinkle {
-  animation: twinkle 3.2s steps(2, jump-none) infinite;
-}
-
-.zeppelin {
-  animation: float 7s ease-in-out infinite;
-}
-
 .zeppelinLetter {
   font-family: var(--font-pixel), monospace;
   font-weight: 700;
   font-size: 40px;
   fill: #f8a032;
-}
-
-@keyframes twinkle {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.25;
-  }
-}
-
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(-5px);
-  }
-  50% {
-    transform: translateY(5px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .twinkle,
-  .zeppelin {
-    animation: none;
-  }
 }
 
 @media (min-width: 1024px) and (min-height: 640px) {
