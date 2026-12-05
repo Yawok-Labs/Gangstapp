@@ -69,3 +69,18 @@ test.describe("navigation", () => {
     await expect(wallet).toHaveAccessibleDescription("Wallet login is coming soon");
   });
 });
+
+test.describe("live pages without a gateway", () => {
+  test("collection lists all 23 cards and says live data is not available", async ({ page }) => {
+    await page.goto("/collection");
+    await expect(page.getByRole("status")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2 })).toHaveCount(23);
+    await expect(page.getByText("Status unknown")).toHaveCount(23);
+  });
+
+  test("developers explains buying with placeholders, not invented ids", async ({ page }) => {
+    await page.goto("/developers");
+    await expect(page.getByRole("heading", { name: "Buy an Agent Card" })).toBeVisible();
+    await expect(page.getByText("https://<gateway-url>").first()).toBeVisible();
+  });
+});
