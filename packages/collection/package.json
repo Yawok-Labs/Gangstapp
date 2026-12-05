@@ -1,0 +1,23 @@
+{
+  "name": "@gangstapp/collection",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Agent Card NFT collection: character sheets, HIP-412 metadata and mint plan. Shared by web and x402 gateway.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint . --max-warnings=0",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "@types/node": "24.19.4",
+    "eslint": "9.39.5",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
+  }
+}
