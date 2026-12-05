@@ -1,0 +1,86 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  border: 3px solid var(--color-blue-700);
+  border-radius: var(--radius-md);
+  background: var(--color-panel-bg);
+}
+
+.card[data-status="sold"] {
+  border-color: var(--color-navy-700);
+  opacity: 0.8;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+}
+
+.portrait {
+  display: flex;
+  justify-content: center;
+  padding: 8px;
+  border-radius: var(--radius-sm);
+  background: var(--color-navy-850);
+}
+
+.art {
+  width: 136px;
+  height: 136px;
+  image-rendering: pixelated;
+}
+
+.number {
+  font-family: var(--font-label), monospace;
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: var(--color-text-muted);
+}
+
+.name {
+  font-family: var(--font-pixel), monospace;
+  font-size: 20px;
+  line-height: 1.1;
+}
+
+.role {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.status {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border: 2px solid currentColor;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-label), monospace;
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.status[data-status="available"] {
+  color: var(--color-up);
+}
+
+.status[data-status="reserved"] {
+  color: var(--color-orange-400);
+}
+
+.status[data-status="sold"],
+.status[data-status="unknown"] {
+  color: var(--color-text-muted);
+}
+
+.owner {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
