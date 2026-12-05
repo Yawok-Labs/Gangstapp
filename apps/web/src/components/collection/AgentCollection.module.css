@@ -149,6 +149,7 @@
   background: var(--color-navy-950);
   font-size: calc(16 * var(--u));
   color: var(--color-text);
+  text-decoration: none;
   cursor: pointer;
   transition: border-color var(--duration-fast) var(--ease-out);
 }

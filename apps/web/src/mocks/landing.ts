@@ -131,23 +131,27 @@ export const SAMPLE_AGENTS: readonly AgentCard[] = [
   },
 ];
 
+/**
+ * Ticker copy. Only announcements and facts about the project: no invented
+ * balances, results or activity that could pass for real data.
+ */
 export const SAMPLE_TICKER: readonly TickerItem[] = [
   {
-    id: "results",
+    id: "network",
     segments: [
-      {
-        text: "RACE #107 RESULTS:  1. SILK TIE (W)   2. VELVET HOOF   3. LUCKY FEDORA",
-        tone: "default",
-      },
+      { text: "RUNNING ON HEDERA TESTNET · TEST HBAR HAS NO REAL VALUE", tone: "default" },
     ],
   },
-  { id: "onboarded", segments: [{ text: "THE DON ONBOARDED A NEW AGENT NFT", tone: "positive" }] },
-  { id: "odds", segments: [{ text: "LUCKY FEDORA ODDS DRIFTED 9/2 → 5/1", tone: "default" }] },
   {
-    id: "treasury",
+    id: "agents",
     segments: [
-      { text: "FAMILY TREASURY: 124.82 USDC", tone: "default" },
-      { text: "(+18.40)", tone: "positive" },
+      { text: "BUILT FOR AGENTS:", tone: "positive" },
+      { text: "PAY OVER x402, NO SIGN-UP", tone: "default" },
     ],
   },
+  {
+    id: "racing",
+    segments: [{ text: "RACING ROOM: SAMPLE RACE · SIMULATED, NO REAL MONEY", tone: "default" }],
+  },
+  { id: "developers", segments: [{ text: "DEVELOPERS: SEE /DEVELOPERS", tone: "default" }] },
 ];

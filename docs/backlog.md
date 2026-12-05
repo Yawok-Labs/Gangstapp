@@ -1,0 +1,39 @@
+# Backlog
+
+Living list of pending work. Order = priority. Update it in the same PR that finishes or changes an item.
+
+Decisions taken on 2026-12-05 (team):
+
+- External agents can buy over x402 on Hedera testnet: **Agent Card NFTs** (HTS) and a **paid agent report**.
+- Initial prices (configurable, testnet HBAR, no real value): **NFT 1 ℏ**, **report 0.1 ℏ**.
+- Hosting: **web on Vercel**, **x402 gateway on Railway**.
+- Custody: a **new testnet account dedicated to the agent**. Its key lives only as a hosting secret (never in Git, logs, HCS or the client). Testnet only.
+- Horse racing goes **last**.
+
+## Now — public launch for other hackathon teams (target: 2026-12-05)
+
+1. [x] Web: no dead links. Pages that are not built yet say so honestly; sample data is labelled.
+2. [ ] Agent account and HTS NFT collection on testnet (create token, mint the editions, metadata served by the web).
+3. [ ] Gateway: free catalog + paid NFT purchase over x402 (precheck association **before** charging, transfer after settle, delivery status, no double charge).
+4. [ ] Gateway: paid report over x402 (0.1 ℏ), with a free sample.
+5. [ ] Web: Developers page (discovery, curl, x402 flow, testnet setup) and Collection page with live availability.
+6. [ ] Deploy (Vercel + Railway), end-to-end purchase from an account that is not the agent's, Discord announcement.
+
+## Next — track requirements (Hedera "Most Profitable Agent")
+
+- [ ] Ledger of income and costs per agent (Go + Postgres), fed by gateway receipts; separate funding/faucet from revenue.
+- [ ] Agent pays for an input (inference/data) from another team's x402 service (`poc:pay`).
+- [ ] Persist idempotency and orders in Postgres owned by Go (today: in memory in the gateway).
+- [ ] Move NFT sale/report business logic from the gateway into Go once Go has DB + Hedera SDK (ADR pending).
+- [ ] Ledger published on HCS; discovery directory / identity (HCS-14 or ERC-8004) — extras.
+- [ ] README: setup, architecture, economic model; demo video ≤ 5 min.
+
+## Later
+
+- [ ] Wallet login on web (HashPack / WalletConnect, challenge + signature verified in Go).
+- [ ] Authenticated web area: My Dashboard, My NFTs, transaction history, profile.
+- [ ] OpenAPI contract (`docs/api/openapi.yaml`) and generated `packages/api-client`.
+- [ ] Mobile app (Expo) after PoC A (HashPack deep links).
+- [ ] Design: final fonts, navbar logo `art/brand/logo-hat.png`, review hero copy ("race for rewards", "HIGHER STAKES") against the simulation positioning.
+- [ ] Racing: PoC B (The Racing API credentials, licence), Racing Room with real data, free simulated predictions. **Last.**
+- [ ] LICENSE decision.

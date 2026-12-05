@@ -10,7 +10,7 @@ function locators(page: Page) {
     hero: page.getByRole("heading", { level: 1 }),
     racing: page.getByRole("region", { name: "Racing Room" }),
     collection: page.getByRole("region", { name: "The Agent Collection" }),
-    ticker: page.getByRole("region", { name: "Live race and family updates" }),
+    ticker: page.getByRole("region", { name: "Gangstapp announcements" }),
   };
 }
 

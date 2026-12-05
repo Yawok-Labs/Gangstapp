@@ -68,3 +68,13 @@
 .outline:hover {
   border-color: var(--color-blue-500);
 }
+
+a.button {
+  text-decoration: none;
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  filter: grayscale(0.6) brightness(0.8);
+  transform: none;
+}
