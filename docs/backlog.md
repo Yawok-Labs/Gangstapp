@@ -13,7 +13,7 @@ Decisions taken on 2026-12-05 (team):
 ## Now — public launch for other hackathon teams (target: 2026-12-05)
 
 1. [x] Web: no dead links. Pages that are not built yet say so honestly; sample data is labelled.
-2. [ ] Agent account and HTS NFT collection on testnet (create token, mint the editions, metadata served by the web). Code done (`packages/collection`, `nft:collection`, `/nft/metadata`); **pending: agent account, web deploy, run the script** (docs/nft/README.md).
+2. [x] Agent account and HTS NFT collection on testnet (create token, mint the editions, metadata served by the web). **Done:** agent `0.0.11750901`, collection `0.0.11750923` (23 one-of-ones minted, docs/nft/README.md). Duplicate `0.0.11750928` created by mistake and deleted.
 3. [ ] Gateway: free catalog + paid NFT purchase over x402 (precheck association **before** charging, transfer after settle, delivery status, no double charge).
 4. [ ] Gateway: paid report over x402 (0.1 ℏ), with a free sample.
 5. [ ] Web: Developers page (discovery, curl, x402 flow, testnet setup) and Collection page with live availability.

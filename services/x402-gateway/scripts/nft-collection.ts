@@ -21,6 +21,7 @@ import { parseArgs } from "node:util";
 import {
   CHARACTERS,
   COLLECTION,
+  hip412Metadata,
   MAX_SUPPLY,
   metadataPath,
   metadataUri,
@@ -91,8 +92,10 @@ if (account.key?.key.toLowerCase() !== agentKey.publicKey.toStringRaw().toLowerC
   fail(`AGENT_PRIVATE_KEY does not match ${agentId}'s on-chain key (check AGENT_KEY_TYPE)`);
 console.log(`  ✓ ${agentId} exists and the key matches`);
 console.log(`  ✓ balance ${account.balance.balance / 1e8} ℏ`);
-if (account.balance.balance < 50 * 1e8)
-  fail("balance below 50 ℏ: top up the agent at https://portal.hedera.com/faucet");
+// Creating the token costs ~22 ℏ; minting costs cents.
+const minBalanceHbar = existingTokenId ? 2 : 30;
+if (account.balance.balance < minBalanceHbar * 1e8)
+  fail(`balance below ${minBalanceHbar} ℏ: top up the agent at https://portal.hedera.com/faucet`);
 
 console.log("Metadata");
 for (const character of CHARACTERS) {
@@ -100,12 +103,31 @@ for (const character of CHARACTERS) {
   const response = await fetch(url, { signal: AbortSignal.timeout(10_000) }).catch(() => undefined);
   if (!response?.ok)
     fail(`${url} is not reachable (${response?.status ?? "network error"}): deploy the web first`);
-  const doc = (await response.json()) as { name?: string };
-  if (doc.name !== character.name) fail(`${url} returned an unexpected document`);
+  const doc = (await response.json()) as { name?: string; image?: string };
+  const expected = hip412Metadata(character, new URL(baseUrl).origin);
+  if (doc.name !== expected.name) fail(`${url}: name ${doc.name} instead of ${expected.name}`);
+  if (doc.image !== expected.image) fail(`${url}: image ${doc.image} instead of ${expected.image}`);
   console.log(`  ✓ ${url}`);
 }
 
 console.log(`Plan: ${MAX_SUPPLY} one-of-one cards, serial === card number`);
+
+// Never create a second collection by accident (e.g. NFT_TOKEN_ID missing from .env).
+const tokensResponse = await fetch(`${mirror}/api/v1/tokens?account.id=${agentId}&limit=100`, {
+  signal: AbortSignal.timeout(10_000),
+});
+if (!tokensResponse.ok) fail("could not list the agent's tokens on the mirror node");
+const ownCollections = (
+  (await tokensResponse.json()) as { tokens: { token_id: string; symbol: string; type: string }[] }
+).tokens.filter((t) => t.symbol === COLLECTION.symbol && t.type === "NON_FUNGIBLE_UNIQUE");
+if (!existingTokenId && ownCollections.length > 0)
+  fail(
+    `the agent already has ${COLLECTION.symbol} token(s): ${ownCollections
+      .map((t) => t.token_id)
+      .join(", ")}. Set NFT_TOKEN_ID in .env instead of creating another one.`,
+  );
+if (existingTokenId && !ownCollections.some((t) => t.token_id === existingTokenId))
+  fail(`NFT_TOKEN_ID ${existingTokenId} is not a ${COLLECTION.symbol} collection of ${agentId}`);
 if (dryRun) {
   console.log(
     existingTokenId
@@ -118,8 +140,9 @@ if (dryRun) {
 // --- Create and mint ---------------------------------------------------------
 
 const client = Client.forTestnet().setOperator(AccountId.fromString(agentId), agentKey);
-// A runaway fee must not drain the agent.
-client.setDefaultMaxTransactionFee(new Hbar(40));
+// A runaway fee must not drain the agent (mints cost cents). The client-wide
+// value must stay ≤ 21 ℏ: SDK 2.90.1 checks it with a 32-bit toInt().
+client.setDefaultMaxTransactionFee(new Hbar(5));
 
 try {
   let tokenId: TokenId;
@@ -140,6 +163,8 @@ try {
       .setAdminKey(agentKey.publicKey)
       .setSupplyKey(agentKey.publicKey)
       .setMetadataKey(agentKey.publicKey)
+      // Token creation costs ~1 USD (~22 ℏ at today's testnet rate).
+      .setMaxTransactionFee(new Hbar(30))
       .execute(client);
     const receipt = await response.getReceipt(client);
     if (!receipt.tokenId) fail("token creation returned no token id");

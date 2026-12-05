@@ -2,16 +2,17 @@
 
 The **Gangstapp Agent Cards** are an original NFT collection minted with the Hedera Token Service on **testnet**. They are collectibles only: a card gives no control over an agent, no income and no membership (CLAUDE.md §4.1).
 
-| Item          | Value                                                                                                                              |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Name / symbol | Gangstapp Agent Cards / `GANGCARD`                                                                                                 |
-| Type          | `NON_FUNGIBLE_UNIQUE`, finite supply                                                                                               |
-| Characters    | 23 one-of-ones: The Family (The Don, The Accountant, The Broker) and The Night Crew (#004–#023)                                    |
-| Editions      | **1 of 1** (team decision, 2026-12-05): max supply 23, serial = card number                                                        |
-| Treasury      | the agent account (`AGENT_ACCOUNT_ID`): every unsold card belongs to the agent                                                     |
-| Keys          | admin, supply and metadata = agent key. **No** freeze, wipe, KYC, pause or fee keys, so a sold card cannot be frozen or taken back |
-| Royalties     | none (MVP: primary sale only)                                                                                                      |
-| Token id      | _set after the first run_                                                                                                          |
+| Item             | Value                                                                                                                              |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Name / symbol    | Gangstapp Agent Cards / `GANGCARD`                                                                                                 |
+| Type             | `NON_FUNGIBLE_UNIQUE`, finite supply                                                                                               |
+| Characters       | 23 one-of-ones: The Family (The Don, The Accountant, The Broker) and The Night Crew (#004–#023)                                    |
+| Editions         | **1 of 1** (team decision, 2026-12-05): max supply 23, serial = card number                                                        |
+| Treasury         | the agent account (`AGENT_ACCOUNT_ID`): every unsold card belongs to the agent                                                     |
+| Keys             | admin, supply and metadata = agent key. **No** freeze, wipe, KYC, pause or fee keys, so a sold card cannot be frozen or taken back |
+| Royalties        | none (MVP: primary sale only)                                                                                                      |
+| Token id         | [`0.0.11750923`](https://hashscan.io/testnet/token/0.0.11750923) (created 2026-12-05)                                              |
+| Agent / treasury | [`0.0.11750901`](https://hashscan.io/testnet/account/0.0.11750901)                                                                 |
 
 Source of truth: [`packages/collection`](../../packages/collection/src/index.ts) (characters, mint order, HIP-412 metadata), shared by the web and the gateway.
 
@@ -27,19 +28,40 @@ The metadata key lets the agent update the metadata URL of existing serials if t
 
 ## Create the collection (manual, once)
 
-1. Create a **new** testnet account for the agent at <https://portal.hedera.com> (Testnet). It must not be the buyer test account. Fund it with at least 50 ℏ (faucet).
-2. Put it in the root `.env`: `AGENT_ACCOUNT_ID`, `AGENT_PRIVATE_KEY`, `AGENT_KEY_TYPE`. The key never leaves `.env` and the hosting secrets.
-3. Deploy the web, so that `https://<web>/nft/metadata/the-don.json` answers, and set `NFT_METADATA_BASE_URL=https://<web>`.
-4. Check everything without submitting anything:
+1. Create a **new** testnet account for the agent, distinct from the buyer test account. Either create it at <https://portal.hedera.com> and fill `AGENT_ACCOUNT_ID`, `AGENT_PRIVATE_KEY` and `AGENT_KEY_TYPE` in the root `.env`, or run
+   ```bash
+   pnpm --filter @gangstapp/x402-gateway agent:create-account   # funds it with 100 ℏ from the buyer test account
+   ```
+   which generates an ECDSA key, writes it to `.env` **before** submitting, and fills the account id. Token creation needs ≥ 30 ℏ. The key never leaves `.env` and the hosting secrets.
+2. Deploy the web, so that `https://<web>/nft/metadata/the-don.json` answers, and set `NFT_METADATA_BASE_URL=https://<web>`.
+3. Check everything without submitting anything:
    ```bash
    pnpm --filter @gangstapp/x402-gateway nft:collection --dry-run
    ```
    This verifies that the key matches the account on-chain, the balance and every metadata URL.
-5. Create the token and mint:
+4. Create the token and mint:
    ```bash
    pnpm --filter @gangstapp/x402-gateway nft:collection
    ```
    Copy the printed token id into `.env` as `NFT_TOKEN_ID`, then run it again to finish minting. Re-running is safe: it resumes from the current supply and never mints past 23.
-6. Record the token id and the HashScan links in this file.
+5. Record the token id and the HashScan links in this file.
+
+The script refuses to create a token when the agent already has a `GANGCARD` collection (checked on the Mirror Node), and refuses an `NFT_TOKEN_ID` that is not one of them.
+
+## Evidence (testnet, 2026-12-05)
+
+| Step                                                                                           | Transaction                                                                                                      |
+| ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Agent account created, 100 ℏ funding from the team's buyer test account (capital, not revenue) | [`0.0.10486953-1796500087-865805912`](https://hashscan.io/testnet/transaction/0.0.10486953-1796500087-865805912) |
+| Token `0.0.11750923` created                                                                   | [token page](https://hashscan.io/testnet/token/0.0.11750923)                                                     |
+| Mint serials 1–10                                                                              | [`0.0.11750901-1796500178-171473524`](https://hashscan.io/testnet/transaction/0.0.11750901-1796500178-171473524) |
+| Mint serials 11–20                                                                             | [`0.0.11750901-1796500182-050751466`](https://hashscan.io/testnet/transaction/0.0.11750901-1796500182-050751466) |
+| Mint serials 21–23                                                                             | [`0.0.11750901-1796500184-994165372`](https://hashscan.io/testnet/transaction/0.0.11750901-1796500184-994165372) |
+
+Mirror Node check: 23 serials, all owned by `0.0.11750901`, metadata `https://gangstapp.vercel.app/nft/metadata/<id>.json` in card order; keys: admin, supply, metadata only.
+
+Costs paid by the agent (operating costs, not revenue): token creation ≈ 22 ℏ, mints ≈ cents.
+
+**Incident:** a second, identical collection `0.0.11750928` was created by mistake. The `.env` was edited without a trailing newline, so `NFT_TOKEN_ID` was not read and the script created a new token (≈ 22 ℏ of testnet HBAR). It is **not** the Gangstapp collection: it was deleted with the admin key ([`0.0.11750901-1796500561-329159775`](https://hashscan.io/testnet/transaction/0.0.11750901-1796500561-329159775)), and the duplicate guard above was added so it cannot happen again.
 
 Funding the agent account and minting are **capital movements and costs, not revenue** (CLAUDE.md §5).
