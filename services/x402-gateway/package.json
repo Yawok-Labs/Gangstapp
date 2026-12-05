@@ -16,9 +16,12 @@
     "poc:retry-check": "tsx --env-file-if-exists=../../.env scripts/retry-check.ts",
     "poc:verify-tx": "tsx --env-file-if-exists=../../.env scripts/verify-tx.ts",
     "poc:associate": "tsx --env-file-if-exists=../../.env scripts/associate.ts",
-    "poc:doctor": "tsx --env-file-if-exists=../../.env scripts/doctor.ts"
+    "poc:doctor": "tsx --env-file-if-exists=../../.env scripts/doctor.ts",
+    "nft:collection": "tsx --env-file-if-exists=../../.env scripts/nft-collection.ts"
   },
   "dependencies": {
+    "@gangstapp/collection": "workspace:*",
+    "@hiero-ledger/sdk": "2.90.1",
     "@hono/node-server": "2.1.11",
     "@x402/core": "2.33.0",
     "@x402/fetch": "2.33.0",

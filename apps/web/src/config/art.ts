@@ -22,8 +22,7 @@ export const ART = {
   theDon: { src: "/art/agents/the-don.webp", width: 136, height: 136 },
   theAccountant: { src: "/art/agents/the-accountant.webp", width: 136, height: 136 },
   theBroker: { src: "/art/agents/the-broker.webp", width: 136, height: 136 },
-  // Pending: the designer has not delivered the navbar logo yet.
-  logoHat: { src: "/art/brand/logo-hat.png", width: 62, height: 38 },
+  logoHat: { src: "/art/brand/logo-hat.webp", width: 60, height: 37 },
 } as const satisfies Record<string, ArtAsset>;
 
 export type ArtKey = keyof typeof ART;
