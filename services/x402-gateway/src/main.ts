@@ -5,18 +5,32 @@ import { createGateway } from "./app.js";
 import { loadConfig } from "./config.js";
 import { MemoryIdempotencyStore } from "./idempotency.js";
 import { jsonLogger } from "./logger.js";
+import { parsePrivateKey } from "./keys.js";
 import { receiptSink } from "./receipts.js";
+import { assertKeyControlsAccount, createSalesServices } from "./sales/setup.js";
 
 const logger = jsonLogger();
 
 try {
   const config = loadConfig(process.env);
+
+  let sales;
+  if (config.sales) {
+    const rawKey = process.env.AGENT_PRIVATE_KEY;
+    if (!rawKey) throw new Error("NFT sales need AGENT_PRIVATE_KEY (hosting secret)");
+    const agentKey = parsePrivateKey(rawKey, process.env.AGENT_KEY_TYPE?.toLowerCase());
+    await assertKeyControlsAccount(config.mirrorNodeUrl, config.sales.agentAccountId, agentKey);
+    sales = createSalesServices(config.sales, config.mirrorNodeUrl, agentKey, logger);
+    sales.delivery.resume();
+  }
+
   const app = await createGateway({
     config,
     facilitator: new HTTPFacilitatorClient({ url: config.facilitatorUrl }),
     idempotency: new MemoryIdempotencyStore(),
     receipts: receiptSink(logger, config.receiptsFile),
     logger,
+    ...(sales ? { sales } : {}),
   });
 
   const server = serve({ fetch: app.fetch, port: config.port }, ({ port }) => {
@@ -26,6 +40,9 @@ try {
       facilitator: config.facilitatorUrl,
       payTo: config.payTo,
       price: config.price,
+      sales: config.sales
+        ? { tokenId: config.sales.tokenId, seller: config.sales.agentAccountId }
+        : "disabled",
     });
   });
 

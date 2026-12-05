@@ -29,7 +29,23 @@ const schema = z.object({
   HEDERA_MIRROR_NODE_URL: z.url().default(TESTNET_MIRROR_NODE_URL),
   /** Optional JSONL file where settlement receipts are appended. */
   X402_RECEIPTS_FILE: z.string().trim().min(1).optional(),
+  /** Agent Card sales: enabled when NFT_TOKEN_ID and AGENT_ACCOUNT_ID are set. */
+  NFT_TOKEN_ID: entityId.optional(),
+  AGENT_ACCOUNT_ID: entityId.optional(),
+  /** Price per card in tinybar. Default 1 HBAR (team decision, 2026-12-05). */
+  NFT_PRICE_TINYBAR: atomicAmount.default("100000000"),
+  PUBLIC_WEB_ORIGIN: z.url().default("https://gangstapp.vercel.app"),
+  /** Optional JSONL file that persists orders across restarts. */
+  X402_ORDERS_FILE: z.string().trim().min(1).optional(),
 });
+
+export interface SalesSettings {
+  tokenId: string;
+  agentAccountId: string;
+  priceTinybar: string;
+  webOrigin: string;
+  ordersFile?: string;
+}
 
 export type GatewayConfig = {
   port: number;
@@ -40,6 +56,8 @@ export type GatewayConfig = {
   maxTimeoutSeconds: number;
   mirrorNodeUrl: string;
   receiptsFile?: string;
+  /** Present only when NFT sales are configured. Holds no secrets. */
+  sales?: SalesSettings;
 };
 
 /** Parses and validates gateway settings; reports every invalid variable at once. */
@@ -55,6 +73,21 @@ export function loadConfig(env: Record<string, string | undefined>): GatewayConf
     throw new Error(`invalid gateway configuration: ${details}`);
   }
   const c = parsed.data;
+  if (Boolean(c.NFT_TOKEN_ID) !== Boolean(c.AGENT_ACCOUNT_ID)) {
+    throw new Error(
+      "invalid gateway configuration: NFT sales need both NFT_TOKEN_ID and AGENT_ACCOUNT_ID",
+    );
+  }
+  const sales: SalesSettings | undefined =
+    c.NFT_TOKEN_ID && c.AGENT_ACCOUNT_ID
+      ? {
+          tokenId: c.NFT_TOKEN_ID,
+          agentAccountId: c.AGENT_ACCOUNT_ID,
+          priceTinybar: c.NFT_PRICE_TINYBAR,
+          webOrigin: new URL(c.PUBLIC_WEB_ORIGIN).origin,
+          ...(c.X402_ORDERS_FILE ? { ordersFile: c.X402_ORDERS_FILE } : {}),
+        }
+      : undefined;
   return {
     port: c.X402_GATEWAY_PORT,
     network: HEDERA_TESTNET,
@@ -64,5 +97,6 @@ export function loadConfig(env: Record<string, string | undefined>): GatewayConf
     maxTimeoutSeconds: c.X402_MAX_TIMEOUT_SECONDS,
     mirrorNodeUrl: c.HEDERA_MIRROR_NODE_URL,
     ...(c.X402_RECEIPTS_FILE ? { receiptsFile: c.X402_RECEIPTS_FILE } : {}),
+    ...(sales ? { sales } : {}),
   };
 }
