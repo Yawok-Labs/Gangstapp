@@ -27,7 +27,9 @@ describe("resolveArt", () => {
     expect(resolveArt("theDon", publicDir).available).toBe(true);
   });
 
-  it("every registered asset lives under /art and is a png", () => {
-    for (const asset of Object.values(ART)) expect(asset.src).toMatch(/^\/art\/[\w/-]+\.png$/);
+  it("every registered asset lives under /art and is a png or webp", () => {
+    for (const asset of Object.values(ART)) {
+      expect(asset.src).toMatch(/^\/art\/[\w/-]+\.(png|webp)$/);
+    }
   });
 });

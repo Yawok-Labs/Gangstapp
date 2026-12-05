@@ -1,5 +1,4 @@
 import Image from "next/image";
-import type { CSSProperties } from "react";
 
 import type { ResolvedArt } from "@/lib/art.server";
 
@@ -19,7 +18,7 @@ export interface ArtSlotProps {
 
 /**
  * Shows a designer illustration, or a dashed placeholder naming the expected
- * file. Sprite sheets animate with CSS steps() and stop under reduced motion.
+ * file. All art is static.
  */
 export function ArtSlot({
   art,
@@ -43,24 +42,6 @@ export function ArtSlot({
         <span className={styles.file}>{art.src.slice(1)}</span>
         <span className={styles.pending}>{pendingLabel}</span>
       </div>
-    );
-  }
-
-  if (art.sprite && art.sprite.frames > 1) {
-    const style = {
-      "--sprite-url": `url(${art.src})`,
-      "--sprite-frames": art.sprite.frames,
-      "--sprite-duration": `${art.sprite.frames / art.sprite.fps}s`,
-    } as CSSProperties;
-    return (
-      <div
-        className={`${classes} ${styles.sprite}`}
-        style={style}
-        role="img"
-        aria-label={alt}
-        data-art={art.key}
-        data-state="sprite"
-      />
     );
   }
 

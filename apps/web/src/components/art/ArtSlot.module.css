@@ -35,26 +35,3 @@
   color: var(--color-orange-400);
   text-transform: uppercase;
 }
-
-.sprite {
-  background-image: var(--sprite-url);
-  background-repeat: no-repeat;
-  background-size: calc(var(--sprite-frames) * 100%) 100%;
-  image-rendering: pixelated;
-  animation: sprite-play var(--sprite-duration) steps(var(--sprite-frames)) infinite;
-}
-
-@keyframes sprite-play {
-  from {
-    background-position: 0 0;
-  }
-  to {
-    background-position: 100% 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sprite {
-    animation: none;
-  }
-}

@@ -69,7 +69,7 @@ export const en = {
     bossDesk:
       "The Don, a gorilla in a pinstripe suit, at his desk with a laptop and a golden horse statue",
     racetrack: "The Gangstapp racetrack grandstand at night, full of spectators",
-    horse: "Racehorse number {number} with its jockey",
+    racehorses: "Racehorses number 3, 1 and 4 galloping with their jockeys",
     logoHat: "Gangstapp fedora logo",
   },
 } as const;

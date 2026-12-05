@@ -1,8 +1,8 @@
 import type { CSSProperties } from "react";
 
 import { ArtSlot } from "@/components/art/ArtSlot";
-import type { ArtKey } from "@/config/art";
-import { format, type Dictionary } from "@/i18n";
+import { ART, type ArtKey } from "@/config/art";
+import type { Dictionary } from "@/i18n";
 import { resolveArt } from "@/lib/art.server";
 
 import { SCENE } from "./geometry";
@@ -11,50 +11,18 @@ import { SceneCanvas } from "./SceneCanvas";
 
 interface Placement {
   key: ArtKey;
+  /** Top-left corner in scene units; the size comes from the art registry. */
   x: number;
   y: number;
-  width: number;
-  height: number;
   alt: (t: Dictionary["art"]) => string;
   priority?: boolean;
 }
 
 /** Art positions in scene units, measured on the reference design. Back to front. */
 const PLACEMENTS: readonly Placement[] = [
-  { key: "racetrackBuilding", x: 735, y: 200, width: 420, height: 340, alt: (t) => t.racetrack },
-  {
-    key: "horse3",
-    x: 545,
-    y: 498,
-    width: 215,
-    height: 125,
-    alt: (t) => format(t.horse, { number: 3 }),
-  },
-  {
-    key: "horse1",
-    x: 770,
-    y: 503,
-    width: 190,
-    height: 120,
-    alt: (t) => format(t.horse, { number: 1 }),
-  },
-  {
-    key: "horse4",
-    x: 975,
-    y: 513,
-    width: 150,
-    height: 100,
-    alt: (t) => format(t.horse, { number: 4 }),
-  },
-  {
-    key: "bossDesk",
-    x: 0,
-    y: 400,
-    width: 800,
-    height: 423,
-    alt: (t) => t.bossDesk,
-    priority: true,
-  },
+  { key: "racetrackBuilding", x: 725, y: 222, alt: (t) => t.racetrack },
+  { key: "racehorses", x: 540, y: 492, alt: (t) => t.racehorses },
+  { key: "bossDesk", x: 0, y: 383, alt: (t) => t.bossDesk, priority: true },
 ];
 
 const pct = (value: number, total: number) => `${(value / total) * 100}%`;
@@ -78,8 +46,8 @@ export function Scene({ t, className }: SceneProps) {
           const style: CSSProperties = {
             left: pct(placement.x, SCENE.artboardWidth),
             top: pct(placement.y, SCENE.height),
-            width: pct(placement.width, SCENE.artboardWidth),
-            height: pct(placement.height, SCENE.height),
+            width: pct(ART[placement.key].width, SCENE.artboardWidth),
+            height: pct(ART[placement.key].height, SCENE.height),
           };
           return (
             <div
