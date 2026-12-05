@@ -34,10 +34,18 @@ const schema = z.object({
   AGENT_ACCOUNT_ID: entityId.optional(),
   /** Price per card in tinybar. Default 1 HBAR (team decision, 2026-12-05). */
   NFT_PRICE_TINYBAR: atomicAmount.default("100000000"),
+  /** Account health report price in tinybar. Default 0.1 HBAR (team decision, 2026-12-05). */
+  REPORT_PRICE_TINYBAR: atomicAmount.default("10000000"),
   PUBLIC_WEB_ORIGIN: z.url().default("https://gangstapp.vercel.app"),
   /** Optional JSONL file that persists orders across restarts. */
   X402_ORDERS_FILE: z.string().trim().min(1).optional(),
 });
+
+/** Paid account health report, sold by the agent (enabled with AGENT_ACCOUNT_ID). */
+export interface ReportSettings {
+  agentAccountId: string;
+  priceTinybar: string;
+}
 
 export interface SalesSettings {
   tokenId: string;
@@ -58,6 +66,7 @@ export type GatewayConfig = {
   receiptsFile?: string;
   /** Present only when NFT sales are configured. Holds no secrets. */
   sales?: SalesSettings;
+  report?: ReportSettings;
 };
 
 /** Parses and validates gateway settings; reports every invalid variable at once. */
@@ -73,10 +82,8 @@ export function loadConfig(env: Record<string, string | undefined>): GatewayConf
     throw new Error(`invalid gateway configuration: ${details}`);
   }
   const c = parsed.data;
-  if (Boolean(c.NFT_TOKEN_ID) !== Boolean(c.AGENT_ACCOUNT_ID)) {
-    throw new Error(
-      "invalid gateway configuration: NFT sales need both NFT_TOKEN_ID and AGENT_ACCOUNT_ID",
-    );
+  if (c.NFT_TOKEN_ID && !c.AGENT_ACCOUNT_ID) {
+    throw new Error("invalid gateway configuration: NFT sales need AGENT_ACCOUNT_ID");
   }
   const sales: SalesSettings | undefined =
     c.NFT_TOKEN_ID && c.AGENT_ACCOUNT_ID
@@ -98,5 +105,8 @@ export function loadConfig(env: Record<string, string | undefined>): GatewayConf
     mirrorNodeUrl: c.HEDERA_MIRROR_NODE_URL,
     ...(c.X402_RECEIPTS_FILE ? { receiptsFile: c.X402_RECEIPTS_FILE } : {}),
     ...(sales ? { sales } : {}),
+    ...(c.AGENT_ACCOUNT_ID
+      ? { report: { agentAccountId: c.AGENT_ACCOUNT_ID, priceTinybar: c.REPORT_PRICE_TINYBAR } }
+      : {}),
   };
 }
