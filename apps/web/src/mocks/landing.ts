@@ -4,6 +4,8 @@
  * points with no monetary value. Replace with API data once services/api serves it.
  */
 
+import { CHARACTERS } from "@gangstapp/collection";
+
 export type LaneColor = "orange" | "blue" | "green" | "white";
 export type Coat = "grey" | "bay" | "chestnut" | "white" | "black";
 export type Trend = "up" | "flat" | "down";
@@ -99,7 +101,8 @@ export const SAMPLE_DEFAULT_PICK = 3;
 export const SAMPLE_CHIPS = [10, 25, 50, 100] as const;
 export type ChipValue = (typeof SAMPLE_CHIPS)[number];
 
-export const SAMPLE_AGENT_TOTAL = 8;
+/** Cards in the Agent Card collection (packages/collection). */
+export const SAMPLE_AGENT_TOTAL = CHARACTERS.length;
 
 export const SAMPLE_AGENTS: readonly AgentCard[] = [
   {
