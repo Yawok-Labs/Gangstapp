@@ -17,6 +17,14 @@ import {
 } from "./idempotency.js";
 import type { Logger } from "./logger.js";
 import { buildReceipt, type ReceiptSink } from "./receipts.js";
+import { type AccountDataSource, mirrorAccountDataSource } from "./reports/accountHealth.js";
+import {
+  mountReportHandler,
+  mountReportRoutes,
+  REPORT_PATH,
+  type ReportDeps,
+  reportPaymentRoutes,
+} from "./reports/routes.js";
 import type { DeliveryWorker } from "./sales/delivery.js";
 import type { Inventory } from "./sales/inventory.js";
 import type { OrderStore } from "./sales/orders.js";
@@ -39,6 +47,8 @@ export interface GatewayDeps {
   logger: Logger;
   /** Agent Card sales; required when `config.sales` is set. */
   sales?: { inventory: Inventory; orders: OrderStore; delivery: DeliveryWorker };
+  /** Data for the account health report; defaults to the Mirror Node. */
+  reportSource?: AccountDataSource;
 }
 
 /**
@@ -98,6 +108,17 @@ export async function createGateway(deps: GatewayDeps): Promise<Hono> {
     );
   });
 
+  const report: ReportDeps | undefined = config.report
+    ? {
+        config: config.report,
+        network: config.network,
+        mirrorNodeUrl: config.mirrorNodeUrl,
+        maxTimeoutSeconds: config.maxTimeoutSeconds,
+        source: deps.reportSource ?? mirrorAccountDataSource(config.mirrorNodeUrl),
+        logger,
+      }
+    : undefined;
+
   const routes: RoutesConfig = {
     [`GET ${PAID_REPORT_PATH}`]: {
       accepts: [
@@ -113,6 +134,7 @@ export async function createGateway(deps: GatewayDeps): Promise<Hono> {
       mimeType: "application/json",
     },
     ...(sales ? salesPaymentRoutes(sales) : {}),
+    ...(report ? reportPaymentRoutes(report) : {}),
   };
 
   const app = new Hono();
@@ -148,6 +170,11 @@ export async function createGateway(deps: GatewayDeps): Promise<Hono> {
   };
   app.use(PAID_REPORT_PATH, checkIdempotencyKey);
 
+  if (report) {
+    app.use(REPORT_PATH, checkIdempotencyKey);
+    mountReportRoutes(app, report);
+  }
+
   if (sales) {
     app.use(PURCHASE_ROUTE, checkIdempotencyKey);
     mountSalesRoutes(app, sales);
@@ -167,6 +194,7 @@ export async function createGateway(deps: GatewayDeps): Promise<Hono> {
   );
 
   if (sales) mountPurchaseHandler(app, sales);
+  if (report) mountReportHandler(app, report);
 
   app.notFound((c) => c.json({ error: { code: "not_found", message: "resource not found" } }, 404));
 
