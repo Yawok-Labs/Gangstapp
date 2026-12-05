@@ -16,7 +16,7 @@ Decisions taken on 2026-12-05 (team):
 2. [x] Agent account and HTS NFT collection on testnet (create token, mint the editions, metadata served by the web). **Done:** agent `0.0.11750901`, collection `0.0.11750923` (23 one-of-ones minted, docs/nft/README.md). Duplicate `0.0.11750928` created by mistake and deleted.
 3. [x] Gateway: free catalog + paid NFT purchase over x402 (precheck association **before** charging, transfer after settle, delivery status, no double charge). **Done:** ADR 0005, first testnet sale in docs/nft/README.md. Buyers must be pre-associated (auto-association fee would exceed the price).
 4. [x] Gateway: paid report over x402 (0.1 ℏ), with a free sample. **Done:** account health report from public Mirror Node data (docs/services/account-health-report.md).
-5. [ ] Web: Developers page (discovery, curl, x402 flow, testnet setup) and Collection page with live availability.
+5. [x] Web: Developers page (discovery, curl, x402 flow, testnet setup) and Collection page with live availability. **Done:** also a Reports page with the live free sample. Pages read the gateway from `NEXT_PUBLIC_GATEWAY_URL` (set it on Vercel after the Railway deploy).
 6. [ ] Deploy (Vercel + Railway), end-to-end purchase from an account that is not the agent's, Discord announcement.
 
 ## Next — track requirements (Hedera "Most Profitable Agent")
@@ -32,7 +32,8 @@ Decisions taken on 2026-12-05 (team):
 
 - [ ] Wallet login on web (HashPack / WalletConnect, challenge + signature verified in Go).
 - [ ] Authenticated web area: My Dashboard, My NFTs, transaction history, profile.
-- [ ] OpenAPI contract (`docs/api/openapi.yaml`) and generated `packages/api-client`.
+- [ ] OpenAPI contract (`docs/api/openapi.yaml`) and generated `packages/api-client` (the web validates gateway responses by hand in `apps/web/src/lib/gateway.server.ts` until then).
+- [ ] Navbar at ~1280px: "Racing Room" wraps and "Developers" touches the TESTNET badge.
 - [ ] Mobile app (Expo) after PoC A (HashPack deep links).
 - [ ] Review the Night Crew roles/descriptions drafted in `packages/collection`.
 - [ ] Design: final fonts, review hero copy ("race for rewards", "HIGHER STAKES") against the simulation positioning.
