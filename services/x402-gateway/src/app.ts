@@ -4,7 +4,8 @@ import type { FacilitatorClient, RoutesConfig } from "@x402/core/server";
 import { x402ResourceServer } from "@x402/core/server";
 import { ExactHederaScheme } from "@x402/hedera/exact/server";
 import { paymentMiddleware } from "@x402/hono";
-import { Hono } from "hono";
+import { type Context, Hono, type Next } from "hono";
+import { cors } from "hono/cors";
 
 import type { GatewayConfig } from "./config.js";
 import {
@@ -16,6 +17,17 @@ import {
 } from "./idempotency.js";
 import type { Logger } from "./logger.js";
 import { buildReceipt, type ReceiptSink } from "./receipts.js";
+import type { DeliveryWorker } from "./sales/delivery.js";
+import type { Inventory } from "./sales/inventory.js";
+import type { OrderStore } from "./sales/orders.js";
+import {
+  mountPurchaseHandler,
+  mountSalesRoutes,
+  PURCHASE_ROUTE,
+  registerSalesHooks,
+  type SalesDeps,
+  salesPaymentRoutes,
+} from "./sales/routes.js";
 
 export const PAID_REPORT_PATH = "/api/v1/poc/report";
 
@@ -25,6 +37,8 @@ export interface GatewayDeps {
   idempotency: IdempotencyStore;
   receipts: ReceiptSink;
   logger: Logger;
+  /** Agent Card sales; required when `config.sales` is set. */
+  sales?: { inventory: Inventory; orders: OrderStore; delivery: DeliveryWorker };
 }
 
 /**
@@ -43,6 +57,21 @@ export async function createGateway(deps: GatewayDeps): Promise<Hono> {
     new ExactHederaScheme(),
   );
   const replays = registerIdempotency(server, idempotency, logger);
+
+  let sales: SalesDeps | undefined;
+  if (config.sales) {
+    if (!deps.sales)
+      throw new Error("NFT sales are configured but their services were not provided");
+    sales = {
+      ...deps.sales,
+      config: config.sales,
+      network: config.network,
+      maxTimeoutSeconds: config.maxTimeoutSeconds,
+      idempotency,
+      logger,
+    };
+    registerSalesHooks(server, sales);
+  }
   await server.initialize();
   if (!server.hasRegisteredScheme(config.network, "exact")) {
     throw new Error(
@@ -83,14 +112,26 @@ export async function createGateway(deps: GatewayDeps): Promise<Hono> {
       description: "Gangstapp PoC sample report (testnet, illustrative content)",
       mimeType: "application/json",
     },
+    ...(sales ? salesPaymentRoutes(sales) : {}),
   };
 
   const app = new Hono();
 
+  // Public API for other teams' agents and the web app; no cookies involved.
+  app.use(
+    "*",
+    cors({
+      origin: "*",
+      allowMethods: ["GET", "POST", "OPTIONS"],
+      allowHeaders: ["Content-Type", "Idempotency-Key", "PAYMENT-SIGNATURE", "X-PAYMENT"],
+      exposeHeaders: ["PAYMENT-REQUIRED", "PAYMENT-RESPONSE", "Location"],
+    }),
+  );
+
   app.get("/healthz", (c) => c.json({ status: "ok", network: config.network }));
 
   // Reject malformed keys before any payment is verified.
-  app.use(PAID_REPORT_PATH, async (c, next) => {
+  const checkIdempotencyKey = async (c: Context, next: Next) => {
     const key = c.req.header(IDEMPOTENCY_HEADER);
     if (key !== undefined && !isValidIdempotencyKey(key.trim())) {
       return c.json(
@@ -104,7 +145,13 @@ export async function createGateway(deps: GatewayDeps): Promise<Hono> {
       );
     }
     await next();
-  });
+  };
+  app.use(PAID_REPORT_PATH, checkIdempotencyKey);
+
+  if (sales) {
+    app.use(PURCHASE_ROUTE, checkIdempotencyKey);
+    mountSalesRoutes(app, sales);
+  }
 
   // Already initialized above, so the middleware does not sync again.
   app.use(paymentMiddleware(routes, server, undefined, undefined, false));
@@ -118,6 +165,8 @@ export async function createGateway(deps: GatewayDeps): Promise<Hono> {
       note: "Illustrative PoC payload. Real agent services will be served by the Go API behind this gateway.",
     }),
   );
+
+  if (sales) mountPurchaseHandler(app, sales);
 
   app.notFound((c) => c.json({ error: { code: "not_found", message: "resource not found" } }, 404));
 
