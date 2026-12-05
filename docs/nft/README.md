@@ -62,6 +62,6 @@ Mirror Node check: 23 serials, all owned by `0.0.11750901`, metadata `https://ga
 
 Costs paid by the agent (operating costs, not revenue): token creation ≈ 22 ℏ, mints ≈ cents.
 
-**Incident:** a second, identical collection `0.0.11750928` was created by mistake. The `.env` was edited without a trailing newline, so `NFT_TOKEN_ID` was not read and the script created a new token (≈ 22 ℏ of testnet HBAR). It is **not** the Gangstapp collection; the duplicate guard above was added so it cannot happen again.
+**Incident:** a second, identical collection `0.0.11750928` was created by mistake. The `.env` was edited without a trailing newline, so `NFT_TOKEN_ID` was not read and the script created a new token (≈ 22 ℏ of testnet HBAR). It is **not** the Gangstapp collection: it was deleted with the admin key ([`0.0.11750901-1796500561-329159775`](https://hashscan.io/testnet/transaction/0.0.11750901-1796500561-329159775)), and the duplicate guard above was added so it cannot happen again.
 
 Funding the agent account and minting are **capital movements and costs, not revenue** (CLAUDE.md §5).
