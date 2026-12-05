@@ -156,6 +156,26 @@
   background: var(--color-navy-950);
 }
 
+.language {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(30 * var(--u));
+  min-height: 28px;
+  padding: 0 calc(10 * var(--u));
+  border: calc(2 * var(--u)) solid var(--color-orange-500);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-label), monospace;
+  font-size: max(12px, calc(14 * var(--u)));
+  letter-spacing: calc(1 * var(--u));
+  color: var(--color-orange-400);
+  text-decoration: none;
+}
+
+.language:hover {
+  background: var(--color-navy-850);
+}
+
 .connect {
   height: calc(44 * var(--u));
   min-height: 44px;
@@ -227,7 +247,8 @@
     font-size: calc(20 * var(--u));
   }
 
-  .network {
+  .network,
+  .language {
     min-height: 0;
     font-size: calc(14 * var(--u));
   }

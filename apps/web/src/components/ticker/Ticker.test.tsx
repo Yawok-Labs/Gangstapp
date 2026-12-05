@@ -2,7 +2,9 @@ import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { getDictionary } from "@/i18n";
-import { SAMPLE_TICKER } from "@/mocks/landing";
+import { tickerItems } from "@/mocks/landing";
+
+const SAMPLE_TICKER = tickerItems(getDictionary().ticker.messages);
 
 import { Ticker } from "./Ticker";
 

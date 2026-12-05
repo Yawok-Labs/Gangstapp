@@ -5,14 +5,14 @@ import { RacingRoom } from "@/components/racing/RacingRoom";
 import { Scene } from "@/components/scene/Scene";
 import { Ticker } from "@/components/ticker/Ticker";
 import { ACTIVE_NAV_KEY } from "@/config/navigation";
-import type { Dictionary } from "@/i18n";
+import { type Dictionary, localeOf, roleLabel } from "@/i18n";
 import {
   SAMPLE_AGENT_TOTAL,
   SAMPLE_AGENTS,
   SAMPLE_CHIPS,
   SAMPLE_DEFAULT_PICK,
   SAMPLE_RACE,
-  SAMPLE_TICKER,
+  tickerItems,
 } from "@/mocks/landing";
 
 import styles from "./LandingPage.module.css";
@@ -27,14 +27,16 @@ export interface LandingPageProps {
  * reading order (nav → hero → scene → racing → collection → ticker).
  */
 export function LandingPage({ t }: LandingPageProps) {
+  const locale = localeOf(t);
+  const agents = SAMPLE_AGENTS.map((agent) => ({ ...agent, role: roleLabel(t, agent.role) }));
   return (
     <div className={styles.stage}>
       {/* The approved design highlights Racing Room on the landing; it is not the current page. */}
-      <Navbar t={t} active={ACTIVE_NAV_KEY} activeIsCurrentPage={false} />
+      <Navbar t={t} active={ACTIVE_NAV_KEY} activeIsCurrentPage={false} path="/" />
 
       <main className={styles.main}>
         <div className={styles.hero}>
-          <Hero t={t.hero} />
+          <Hero t={t.hero} locale={locale} />
         </div>
         <Scene t={t.art} className={styles.scene} />
         <div className={styles.racing}>
@@ -49,13 +51,14 @@ export function LandingPage({ t }: LandingPageProps) {
           <AgentCollection
             t={t.collection}
             pendingLabel={t.art.pending}
-            agents={SAMPLE_AGENTS}
+            agents={agents}
             total={SAMPLE_AGENT_TOTAL}
+            locale={locale}
           />
         </div>
       </main>
 
-      <Ticker t={t.ticker} items={SAMPLE_TICKER} />
+      <Ticker t={t.ticker} items={tickerItems(t.ticker.messages)} />
     </div>
   );
 }

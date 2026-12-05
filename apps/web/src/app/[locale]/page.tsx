@@ -1,6 +1,6 @@
 import { LandingPage } from "@/components/landing/LandingPage";
-import { getDictionary } from "@/i18n";
+import { currentDictionary } from "@/i18n/server";
 
-export default function Home() {
-  return <LandingPage t={getDictionary()} />;
+export default async function Home() {
+  return <LandingPage t={await currentDictionary()} />;
 }

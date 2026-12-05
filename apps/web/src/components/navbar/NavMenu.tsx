@@ -16,8 +16,18 @@ export interface NavMenuLink {
   current: boolean;
 }
 
+export interface LanguageLink {
+  href: string;
+  /** Visible label, e.g. "ES". */
+  label: string;
+  /** Accessible name in the target language, e.g. "Ver en español". */
+  ariaLabel: string;
+  hrefLang: string;
+}
+
 export interface NavMenuProps {
   links: readonly NavMenuLink[];
+  language: LanguageLink;
   navLabel: string;
   network: string;
   networkLabel: string;
@@ -34,6 +44,7 @@ export interface NavMenuProps {
  */
 export function NavMenu({
   links,
+  language,
   navLabel,
   network,
   networkLabel,
@@ -88,6 +99,17 @@ export function NavMenu({
         </nav>
 
         <div className={styles.actions}>
+          <Link
+            href={language.href}
+            prefetch={false}
+            hrefLang={language.hrefLang}
+            lang={language.hrefLang}
+            className={styles.language}
+            aria-label={language.ariaLabel}
+            title={language.ariaLabel}
+          >
+            {language.label}
+          </Link>
           <span className={styles.network} title={networkLabel}>
             <span className="sr-only">{networkLabel}</span>
             <span aria-hidden="true">{network}</span>

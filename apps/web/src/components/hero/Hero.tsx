@@ -3,15 +3,16 @@ import { Fragment } from "react";
 import { PixelArt } from "@/components/pixel/PixelArt";
 import { AGENT_CARD, CHECKERED_FLAGS } from "@/components/pixel/sprites";
 import { ButtonLink } from "@/components/ui/Button";
-import type { Dictionary } from "@/i18n";
+import { type Dictionary, type Locale, localePath } from "@/i18n";
 
 import styles from "./Hero.module.css";
 
 export interface HeroProps {
   t: Dictionary["hero"];
+  locale: Locale;
 }
 
-export function Hero({ t }: HeroProps) {
+export function Hero({ t, locale }: HeroProps) {
   return (
     <section className={styles.hero} aria-labelledby="hero-title">
       <p className={styles.tagline}>
@@ -54,7 +55,7 @@ export function Hero({ t }: HeroProps) {
 
       <div className={styles.actions}>
         <ButtonLink
-          href="/collection"
+          href={localePath(locale, "/collection")}
           variant="primary"
           className={styles.cta}
           icon={
@@ -68,7 +69,7 @@ export function Hero({ t }: HeroProps) {
           {t.ctaBuy}
         </ButtonLink>
         <ButtonLink
-          href="/racing"
+          href={localePath(locale, "/racing")}
           variant="secondary"
           className={`${styles.cta} ${styles.ctaRacing}`}
           icon={

@@ -9,6 +9,12 @@ const props = {
     { href: "/collection", label: "Collection", active: false, current: false },
     { href: "/racing", label: "Racing Room", active: true, current: true },
   ],
+  language: {
+    href: "/es/racing",
+    label: "ES",
+    ariaLabel: "Ver en español",
+    hrefLang: "es",
+  },
   navLabel: "Main",
   network: "TESTNET",
   networkLabel: "Connected network: Hedera Testnet",
@@ -19,6 +25,14 @@ const props = {
 };
 
 describe("NavMenu", () => {
+  it("links to the same page in the other language", () => {
+    render(<NavMenu {...props} />);
+    const link = screen.getByRole("link", { name: "Ver en español" });
+    expect(link).toHaveAttribute("href", "/es/racing");
+    expect(link).toHaveAttribute("hreflang", "es");
+    expect(link).toHaveTextContent("ES");
+  });
+
   it("toggles the mobile panel and updates aria-expanded", async () => {
     const user = userEvent.setup();
     render(<NavMenu {...props} />);

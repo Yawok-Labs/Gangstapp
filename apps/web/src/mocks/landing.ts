@@ -135,26 +135,27 @@ export const SAMPLE_AGENTS: readonly AgentCard[] = [
 ];
 
 /**
- * Ticker copy. Only announcements and facts about the project: no invented
- * balances, results or activity that could pass for real data.
+ * Ticker items. Only announcements and facts about the project: no invented
+ * balances, results or activity that could pass for real data. Copy comes
+ * from the dictionary so it is translated.
  */
-export const SAMPLE_TICKER: readonly TickerItem[] = [
-  {
-    id: "network",
-    segments: [
-      { text: "RUNNING ON HEDERA TESTNET · TEST HBAR HAS NO REAL VALUE", tone: "default" },
-    ],
-  },
-  {
-    id: "agents",
-    segments: [
-      { text: "BUILT FOR AGENTS:", tone: "positive" },
-      { text: "PAY OVER x402, NO SIGN-UP", tone: "default" },
-    ],
-  },
-  {
-    id: "racing",
-    segments: [{ text: "RACING ROOM: SAMPLE RACE · SIMULATED, NO REAL MONEY", tone: "default" }],
-  },
-  { id: "developers", segments: [{ text: "DEVELOPERS: SEE /DEVELOPERS", tone: "default" }] },
-];
+export function tickerItems(messages: {
+  network: string;
+  agentsLead: string;
+  agentsTail: string;
+  racing: string;
+  developers: string;
+}): readonly TickerItem[] {
+  return [
+    { id: "network", segments: [{ text: messages.network, tone: "default" }] },
+    {
+      id: "agents",
+      segments: [
+        { text: messages.agentsLead, tone: "positive" },
+        { text: messages.agentsTail, tone: "default" },
+      ],
+    },
+    { id: "racing", segments: [{ text: messages.racing, tone: "default" }] },
+    { id: "developers", segments: [{ text: messages.developers, tone: "default" }] },
+  ];
+}
