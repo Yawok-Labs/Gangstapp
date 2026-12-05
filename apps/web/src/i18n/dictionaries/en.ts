@@ -3,6 +3,13 @@
  * Placeholders use {name} syntax and are filled with `format()`.
  */
 export const en = {
+  lang: {
+    code: "en",
+    /** Label of the language switcher link (points to the other language). */
+    switchTo: "ES",
+    switchLabel: "Ver en español",
+    openGraph: "en_US",
+  },
   meta: {
     title: "Gangstapp — The Family for Agents",
     description:
@@ -64,6 +71,13 @@ export const en = {
   ticker: {
     live: "NEWS",
     label: "Gangstapp announcements",
+    messages: {
+      network: "RUNNING ON HEDERA TESTNET · TEST HBAR HAS NO REAL VALUE",
+      agentsLead: "BUILT FOR AGENTS:",
+      agentsTail: "PAY OVER x402, NO SIGN-UP",
+      racing: "RACING ROOM: SAMPLE RACE · SIMULATED, NO REAL MONEY",
+      developers: "DEVELOPERS: SEE /DEVELOPERS",
+    },
   },
   pages: {
     statusInProgress: "IN PROGRESS",
@@ -91,6 +105,7 @@ export const en = {
         "Collectible only: a card gives no control over agents, no income and no membership. Test HBAR has no real value.",
       owner: "Owner",
       number: "#{number}",
+      portraitAlt: "{name}, {species}",
       status: {
         available: "Available",
         reserved: "Reserved",
@@ -176,6 +191,16 @@ export const en = {
       transactions: "Transactions analysed",
       generatedAt: "Generated {date}.",
       signals: "Signals",
+      /** Shown instead of the gateway's English message when the code is known. */
+      signalMessages: {
+        no_activity: "No transactions found.",
+        no_income: "The account received no HBAR in the analysed window.",
+        fees_exceed_income: "Network fees paid exceed the HBAR received.",
+        net_outflow: "More HBAR left the account than came in.",
+        short_runway: "At the observed spending rate the balance lasts about {days} day(s).",
+        runway_unknown: "Activity spans less than 3 days: too short to estimate a runway.",
+        failed_transactions: "{failed} transaction(s) failed; their fees were still charged.",
+      },
       noSignals: "No warnings.",
       buyTitle: "Get the report for any account",
       buyLead:
@@ -196,6 +221,59 @@ export const en = {
     notFound: {
       title: "Page not found",
       lead: "This page does not exist.",
+    },
+  },
+  cards: {
+    /** Narrative roles of packages/collection, by their English label. */
+    roles: {
+      BOSS: "BOSS",
+      ANALYST: "ANALYST",
+      DEALER: "DEALER",
+      ADVISOR: "ADVISOR",
+      OPERATIONS: "OPERATIONS",
+      NEGOTIATIONS: "NEGOTIATIONS",
+      TIMING: "TIMING",
+      TREASURY: "TREASURY",
+      "RACE CONTROL": "RACE CONTROL",
+      ODDS: "ODDS",
+      HOSPITALITY: "HOSPITALITY",
+      LOGISTICS: "LOGISTICS",
+      COMMUNICATIONS: "COMMUNICATIONS",
+      DEALS: "DEALS",
+      DELIVERIES: "DELIVERIES",
+      "GUEST RELATIONS": "GUEST RELATIONS",
+      COMPLIANCE: "COMPLIANCE",
+      STABLES: "STABLES",
+      WARDROBE: "WARDROBE",
+      "PROBLEM SOLVING": "PROBLEM SOLVING",
+      EVENTS: "EVENTS",
+      "FLOOR MANAGER": "FLOOR MANAGER",
+      BROADCAST: "BROADCAST",
+    },
+    species: {
+      Gorilla: "a gorilla",
+      Owl: "an owl",
+      Fox: "a fox",
+      "African lioness": "an African lioness",
+      "Black panther": "a black panther",
+      Rhinoceros: "a rhinoceros",
+      "European hare": "a European hare",
+      Capybara: "a capybara",
+      Zebra: "a zebra",
+      "Nile crocodile": "a Nile crocodile",
+      "Emperor penguin": "an emperor penguin",
+      "Doberman pinscher": "a Doberman pinscher",
+      "Giant anteater": "a giant anteater",
+      "Bengal tiger": "a Bengal tiger",
+      "Peregrine falcon": "a peregrine falcon",
+      "Pink flamingo": "a pink flamingo",
+      "Giant panda": "a giant panda",
+      "Asian elephant": "an Asian elephant",
+      "Ring-tailed lemur": "a ring-tailed lemur",
+      "Striped hyena": "a striped hyena",
+      "Red deer stag": "a red deer stag",
+      "Brown bear": "a brown bear",
+      "Scarlet macaw": "a scarlet macaw",
     },
   },
   art: {
