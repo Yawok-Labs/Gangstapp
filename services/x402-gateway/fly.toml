@@ -26,9 +26,21 @@ kill_timeout = "30s"
   INFERENCE_MODEL = "nvidia/nemotron-3.5-bolt"
   INFERENCE_MAX_TINYBAR_PER_CALL = "8000000"
   INFERENCE_DAILY_BUDGET_TINYBAR = "200000000"
-  # Ledger published on HCS by the agent (ADR 0009). Topic created with pnpm hcs:topic.
-  HCS_LEDGER_TOPIC_ID = "0.0.11757512"
+  # The family's books on HCS, published by Lenny (ADR 0009, ADR 0011).
+  # Topic created with `pnpm hcs:topic --agent lenny`; Ottavio's old topic 0.0.11757512 is history.
+  HCS_LEDGER_TOPIC_ID = "0.0.11758126"
+  HCS_LEDGER_PUBLISHER = "lenny"
   LEDGER_API_URL = "https://gangstapp-api.fly.dev"
+  # The family (ADR 0011). Keys are Fly secrets: AUGUSTO_/LENNY_/FIORE_PRIVATE_KEY.
+  AUGUSTO_ACCOUNT_ID = "0.0.11758069"
+  AUGUSTO_KEY_TYPE = "ECDSA"
+  LENNY_ACCOUNT_ID = "0.0.11758071"
+  LENNY_KEY_TYPE = "ECDSA"
+  FIORE_ACCOUNT_ID = "0.0.11758074"
+  FIORE_KEY_TYPE = "ECDSA"
+  FAMILY_STATE_FILE = "/data/family.json"
+  COMMISSIONS_FILE = "/data/commissions.jsonl"
+  # OPERATOR_KEY_SHA256 is a Fly secret (only the hash of the operator key).
   # AGENT_PRIVATE_KEY is a Fly secret (fly secrets import), never in this file.
 
 [http_service]

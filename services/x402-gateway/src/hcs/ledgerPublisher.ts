@@ -28,6 +28,8 @@ export interface ApiLedgerEntry {
   counterparty?: string;
   counterpartyIsTeam: boolean;
   txName?: string;
+  /** Family agent account the entry belongs to (set when reading several ledgers). */
+  agent?: string;
 }
 
 export interface LedgerMessage {
@@ -42,7 +44,8 @@ export interface TopicSink {
 }
 
 export const HCS_SUBMIT_TX = "CONSENSUSSUBMITMESSAGE";
-export const SCHEMA = "gangstapp.ledger/1";
+/** v2: one message per transaction, each leg names its agent (several agents per topic). */
+export const SCHEMA = "gangstapp.ledger/2";
 /** The ledger API serves at most 200 entries per page. */
 const PAGE_SIZE = 200;
 const MAX_PAGES = 25;
@@ -58,7 +61,7 @@ export function timestampNs(value: string): bigint {
  * oldest first, one per transaction with all its legs.
  */
 export function ledgerMessages(
-  agent: string,
+  defaultAgent: string,
   entries: readonly ApiLedgerEntry[],
   after: string | undefined,
 ): LedgerMessage[] {
@@ -78,12 +81,12 @@ export function ledgerMessages(
         timestamp: first.consensusTimestamp,
         body: JSON.stringify({
           schema: SCHEMA,
-          agent,
           network: "hedera:testnet",
           tx: first.transactionId,
           ts: first.consensusTimestamp,
           at: first.consensusAt,
           legs: legs.map((l) => ({
+            agent: l.agent ?? defaultAgent,
             leg: l.leg,
             kind: l.kind,
             category: l.category,
@@ -138,11 +141,16 @@ export function topicCursor(
 
 export interface LedgerPublisherOptions {
   apiUrl: string;
-  agentAccountId: string;
+  /** Ledgers to publish (one per family agent). */
+  accounts: readonly string[];
   sink: TopicSink;
   logger: Logger;
   dailyLimit: number;
   cursor: CursorSource;
+  /** Only publish transactions older than this, so every ledger has synced them (default 90 s). */
+  settleMs?: number;
+  /** When it returns true (agent paused), the pass publishes nothing. */
+  isPaused?: () => boolean;
   fetch?: typeof fetch;
   now?: () => Date;
 }
@@ -172,20 +180,28 @@ export class LedgerPublisher {
     return this.options.dailyLimit - this.sentToday;
   }
 
-  /** Pages back (newest first) until it reaches the cursor or the start of the ledger. */
+  /** Every account's ledger since the cursor, tagged with its account. */
   private async fetchEntries(): Promise<ApiLedgerEntry[]> {
-    const { apiUrl, agentAccountId } = this.options;
+    const all = await Promise.all(this.options.accounts.map((a) => this.fetchAccount(a)));
+    const settled =
+      (this.options.now?.() ?? new Date()).getTime() - (this.options.settleMs ?? 90_000);
+    return all.flat().filter((e) => Date.parse(e.consensusAt) <= settled);
+  }
+
+  /** Pages back (newest first) until it reaches the cursor or the start of the ledger. */
+  private async fetchAccount(account: string): Promise<ApiLedgerEntry[]> {
+    const { apiUrl } = this.options;
     const cutoff = this.after ? timestampNs(this.after) : -1n;
     const entries: ApiLedgerEntry[] = [];
-    let path: string | undefined = `/api/v1/agents/${agentAccountId}/ledger?limit=${PAGE_SIZE}`;
+    let path: string | undefined = `/api/v1/agents/${account}/ledger?limit=${PAGE_SIZE}`;
     for (let page = 0; path && page < MAX_PAGES; page += 1) {
       const response = await (this.options.fetch ?? fetch)(`${apiUrl}${path}`, {
         signal: AbortSignal.timeout(10_000),
       });
-      if (!response.ok) throw new Error(`ledger API answered ${response.status}`);
+      if (!response.ok) throw new Error(`ledger API answered ${response.status} for ${account}`);
       const body = (await response.json()) as { entries?: unknown; next?: unknown };
       if (!Array.isArray(body.entries)) throw new Error("ledger API returned no entries");
-      const valid = body.entries.filter(isEntry);
+      const valid = body.entries.filter(isEntry).map((e) => ({ ...e, agent: account }));
       entries.push(...valid);
       const oldest = valid.at(-1);
       const reachedCursor =
@@ -207,9 +223,10 @@ export class LedgerPublisher {
   }
 
   private async run(): Promise<number> {
-    const { logger, sink, agentAccountId } = this.options;
+    const { logger, sink, accounts } = this.options;
+    if (this.options.isPaused?.()) return 0;
     await this.loadCursor();
-    const messages = ledgerMessages(agentAccountId, await this.fetchEntries(), this.after);
+    const messages = ledgerMessages(accounts[0] ?? "", await this.fetchEntries(), this.after);
     let sent = 0;
     for (const message of messages) {
       if (this.budgetLeft() <= 0) {

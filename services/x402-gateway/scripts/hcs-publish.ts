@@ -27,7 +27,7 @@ const agentKey = parsePrivateKey(
 
 const sent = await new LedgerPublisher({
   apiUrl,
-  agentAccountId: agentId,
+  accounts: [agentId],
   sink: hederaTopicSink(agentId, agentKey, topicId),
   logger: jsonLogger(),
   dailyLimit: 200,
