@@ -33,15 +33,17 @@ Decisions taken on 2026-12-05 (team):
 - [x] Deploy the Go API + Postgres (Fly + Neon, docs/services/api-deploy.md): https://gangstapp-api.fly.dev
 - [x] Show the ledger on the web: `/ledger` (EN/ES) reads the Go API, every movement links to HashScan. Needs `NEXT_PUBLIC_API_URL` on Vercel.
 - [ ] Label ledger revenue with what was sold (card serial, report) from gateway receipts.
-- [ ] Agent pays for an input (inference/data) from another team's x402 service (`poc:pay`).
+- [x] Agent pays for an input from another team's x402 service: Ottavio buys a Rhizo summary per report; Fiore buys a books review on commission.
 - [x] Retry safety visible and durable: every 402 declares the x402 `payment-identifier` extension (accepted as an alternative to `Idempotency-Key`); completed replays persist on the Fly volume.
 - [ ] Persist idempotency and orders in Postgres owned by Go (today: JSONL files on the gateway volume, in-flight keys in memory). The gateway must run as a single instance until then.
-- [ ] Ask Shopper (retry test) and Mystery Shopper (audit, HCS record) to buy the report: first external revenue. (Asked on Discord 2026-12-06.)
+- [x] First external revenue: `0.0.11644776` paid 0.1 ℏ for a report (2026-12-06 06:17 UTC, tx `0.0.9185802-1796537857-682141205`).
+- [ ] More sales to other teams (ask again on Discord with the `/developers` link).
 - [x] The agent pays for its own input: each paid report buys an AI summary from Rhizo over x402 (ADR 0008). First live purchase 0.0.7162784@1796531785.010837531.
 - [ ] Move NFT sale/report business logic from the gateway into Go once Go has DB + Hedera SDK (ADR 0005 records the temporary exception).
 - [x] Ledger published on HCS by the agent: topic `0.0.11757512` (ADR 0009). Needs a gateway deploy to keep publishing new transactions.
 - [ ] Discovery directory / identity (HCS-14 or ERC-8004) — extras.
-- [ ] README: setup, architecture, economic model; demo video ≤ 5 min.
+- [x] README: setup, architecture, economic model, the family.
+- [ ] Demo video ≤ 5 min (script: `docs/hackathon/demo-video.md`), then link it in the README.
 
 ## Later
 
@@ -52,8 +54,8 @@ Decisions taken on 2026-12-05 (team):
 - [x] Mobile app (Expo SDK 58), the owner's command center (ADR 0010): Home, Agents, agent detail, Market (cards, racing preview, services), Activity, transaction sheet and Profile, all on live data. The web build runs in the browser.
 - [x] The family has four real accounts, each with a job (ADR 0011): Augusto `0.0.11758069` (treasury top-ups), Ottavio `0.0.11750901` (services), Lenny `0.0.11758071` (family books on HCS topic `0.0.11758126`), Fiore `0.0.11758074` (buys a books review from Rhizo when commissioned; first live purchase `0.0.7162784@1796539734.817306153`).
 - [x] Operator endpoints: pause/resume an agent and commission Fiore, protected by the operator key; wired into the mobile app.
-- [ ] Deploy: set the family keys and `OPERATOR_KEY_SHA256` as Fly secrets, deploy the gateway and the Go API (new `LEDGER_AGENT_ACCOUNTS`).
-- [ ] Web export of the mobile app for judges (no Expo install).
+- [x] Deploy: family keys and `OPERATOR_KEY_SHA256` as Fly secrets; gateway and Go API deployed with the family (2026-12-06 07:39 UTC).
+- [x] Web export of the mobile app for judges (no Expo install): SPA build + `apps/mobile/vercel.json`, desktop phone frame. Needs a second Vercel project (Root Directory `apps/mobile`).
 - [ ] HashPack sign-in on mobile (PoC A).
 - [ ] Review the Night Crew roles/descriptions drafted in `packages/collection`.
 - [ ] Design: final fonts, review hero copy ("race for rewards", "HIGHER STAKES") against the simulation positioning.

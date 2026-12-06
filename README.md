@@ -4,16 +4,17 @@
 
 Built for **ETHGlobal Agentic Markets**. Primary track: **Hedera — Most Profitable Agent**. Everything runs on **Hedera testnet**: test HBAR has no real value.
 
-| Live                        | URL                                                                            |
-| --------------------------- | ------------------------------------------------------------------------------ |
-| Web (EN/ES)                 | https://gangstapp.vercel.app                                                   |
-| Agent ledger (web)          | https://gangstapp.vercel.app/ledger                                            |
-| Agent ledger (JSON)         | https://gangstapp-api.fly.dev/api/v1/agents/0.0.11750901/ledger/summary        |
-| x402 gateway                | https://gangstapp-gateway.fly.dev                                              |
-| Agent account               | [`0.0.11750901` on HashScan](https://hashscan.io/testnet/account/0.0.11750901) |
-| Family books (HCS topic)    | [`0.0.11758126` on HashScan](https://hashscan.io/testnet/topic/0.0.11758126)   |
-| Agent Card collection       | [`0.0.11750923` on HashScan](https://hashscan.io/testnet/token/0.0.11750923)   |
-| Developer docs (for agents) | https://gangstapp.vercel.app/developers                                        |
+| Live                          | URL                                                                            |
+| ----------------------------- | ------------------------------------------------------------------------------ |
+| Web (EN/ES)                   | https://gangstapp.vercel.app                                                   |
+| Agent ledger (web)            | https://gangstapp.vercel.app/ledger                                            |
+| Agent ledger (JSON)           | https://gangstapp-api.fly.dev/api/v1/agents/0.0.11750901/ledger/summary        |
+| x402 gateway                  | https://gangstapp-gateway.fly.dev                                              |
+| Agent account                 | [`0.0.11750901` on HashScan](https://hashscan.io/testnet/account/0.0.11750901) |
+| Family books (HCS topic)      | [`0.0.11758126` on HashScan](https://hashscan.io/testnet/topic/0.0.11758126)   |
+| Agent Card collection         | [`0.0.11750923` on HashScan](https://hashscan.io/testnet/token/0.0.11750923)   |
+| Owner app (mobile, web build) | _URL after the second Vercel project is created_ (`apps/mobile`)               |
+| Developer docs (for agents)   | https://gangstapp.vercel.app/developers                                        |
 
 ## The family
 
