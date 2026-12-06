@@ -55,6 +55,15 @@ const schema = z.object({
   INFERENCE_MAX_TINYBAR_PER_CALL: atomicAmount.default("8000000"),
   /** Default 2 HBAR per UTC day. */
   INFERENCE_DAILY_BUDGET_TINYBAR: atomicAmount.default("200000000"),
+  /** Topic where the agent publishes its ledger (submit key = agent key). */
+  HCS_LEDGER_TOPIC_ID: entityId.optional(),
+  /** Public Go API that classifies the ledger (source of the messages). */
+  LEDGER_API_URL: z
+    .url()
+    .refine((u) => u.startsWith("https://") || u.startsWith("http://localhost"), "must be https")
+    .optional(),
+  HCS_LEDGER_DAILY_MESSAGES: z.coerce.number().int().min(1).max(5000).default(200),
+  HCS_LEDGER_INTERVAL_SECONDS: z.coerce.number().int().min(10).max(3600).default(60),
 });
 
 /** Paid account health report, sold by the agent (enabled with AGENT_ACCOUNT_ID). */
@@ -73,6 +82,15 @@ export interface SalesSettings {
   ordersFile?: string;
 }
 
+/** Ledger published on HCS by the agent (enabled with HCS_LEDGER_TOPIC_ID). */
+export interface HcsLedgerSettings {
+  topicId: string;
+  agentAccountId: string;
+  apiUrl: string;
+  dailyLimit: number;
+  intervalMs: number;
+}
+
 export type GatewayConfig = {
   port: number;
   network: typeof HEDERA_TESTNET;
@@ -86,6 +104,7 @@ export type GatewayConfig = {
   /** Present only when NFT sales are configured. Holds no secrets. */
   sales?: SalesSettings;
   report?: ReportSettings;
+  hcsLedger?: HcsLedgerSettings;
 };
 
 /** Parses and validates gateway settings; reports every invalid variable at once. */
@@ -127,6 +146,23 @@ export function loadConfig(env: Record<string, string | undefined>): GatewayConf
       dailyBudgetTinybar: BigInt(c.INFERENCE_DAILY_BUDGET_TINYBAR),
     };
   }
+  let hcsLedger: HcsLedgerSettings | undefined;
+  if (c.HCS_LEDGER_TOPIC_ID) {
+    const problems = [
+      !c.AGENT_ACCOUNT_ID && "HCS_LEDGER_TOPIC_ID needs AGENT_ACCOUNT_ID (the agent publishes)",
+      !c.LEDGER_API_URL && "HCS_LEDGER_TOPIC_ID needs LEDGER_API_URL (the Go ledger API)",
+    ].filter(Boolean);
+    if (problems.length) {
+      throw new Error(`invalid gateway configuration: ${problems.join("; ")}`);
+    }
+    hcsLedger = {
+      topicId: c.HCS_LEDGER_TOPIC_ID,
+      agentAccountId: c.AGENT_ACCOUNT_ID ?? "",
+      apiUrl: (c.LEDGER_API_URL ?? "").replace(/\/+$/, ""),
+      dailyLimit: c.HCS_LEDGER_DAILY_MESSAGES,
+      intervalMs: c.HCS_LEDGER_INTERVAL_SECONDS * 1000,
+    };
+  }
   const sales: SalesSettings | undefined =
     c.NFT_TOKEN_ID && c.AGENT_ACCOUNT_ID
       ? {
@@ -148,6 +184,7 @@ export function loadConfig(env: Record<string, string | undefined>): GatewayConf
     ...(c.X402_RECEIPTS_FILE ? { receiptsFile: c.X402_RECEIPTS_FILE } : {}),
     ...(c.X402_IDEMPOTENCY_FILE ? { idempotencyFile: c.X402_IDEMPOTENCY_FILE } : {}),
     ...(sales ? { sales } : {}),
+    ...(hcsLedger ? { hcsLedger } : {}),
     ...(c.AGENT_ACCOUNT_ID
       ? {
           report: {
