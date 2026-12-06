@@ -30,13 +30,13 @@
     "@x402/hedera": "2.33.0",
     "@x402/hono": "2.33.0",
     "hono": "4.13.23",
+    "tsx": "4.23.15",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",
     "@types/node": "24.19.4",
     "eslint": "9.39.5",
-    "tsx": "4.23.15",
     "typescript": "6.0.3",
     "typescript-eslint": "8.74.0",
     "vitest": "5.1.2"

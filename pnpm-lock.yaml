@@ -294,6 +294,9 @@ importers:
       hono:
         specifier: 4.13.23
         version: 4.13.23
+      tsx:
+        specifier: 4.23.15
+        version: 4.23.15
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -307,9 +310,6 @@ importers:
       eslint:
         specifier: 9.39.5
         version: 9.39.5(supports-color@7.2.0)
-      tsx:
-        specifier: 4.23.15
-        version: 4.23.15
       typescript:
         specifier: 6.0.3
         version: 6.0.3
