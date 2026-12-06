@@ -18,6 +18,7 @@ import {
 } from "./idempotency.js";
 import type { Logger } from "./logger.js";
 import { buildReceipt, type ReceiptSink } from "./receipts.js";
+import type { ReportSummarizer } from "./inference/summary.js";
 import { type AccountDataSource, mirrorAccountDataSource } from "./reports/accountHealth.js";
 import {
   mountReportHandler,
@@ -50,6 +51,8 @@ export interface GatewayDeps {
   sales?: { inventory: Inventory; orders: OrderStore; delivery: DeliveryWorker };
   /** Data for the account health report; defaults to the Mirror Node. */
   reportSource?: AccountDataSource;
+  /** AI summary of paid reports, bought by the agent (when inference is configured). */
+  reportSummarizer?: ReportSummarizer;
 }
 
 /**
@@ -116,6 +119,7 @@ export async function createGateway(deps: GatewayDeps): Promise<Hono> {
         mirrorNodeUrl: config.mirrorNodeUrl,
         maxTimeoutSeconds: config.maxTimeoutSeconds,
         source: deps.reportSource ?? mirrorAccountDataSource(config.mirrorNodeUrl),
+        ...(deps.reportSummarizer ? { summarizer: deps.reportSummarizer } : {}),
         logger,
       }
     : undefined;

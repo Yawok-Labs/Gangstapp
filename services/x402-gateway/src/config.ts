@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { HBAR_ASSET, HEDERA_TESTNET, TESTNET_MIRROR_NODE_URL, isEntityId } from "./hedera.js";
+import type { InferenceSettings } from "./inference/summary.js";
 
 const entityId = z.string().trim().refine(isEntityId, "must be a Hedera account id like 0.0.12345");
 const atomicAmount = z
@@ -42,12 +43,26 @@ const schema = z.object({
   PUBLIC_WEB_ORIGIN: z.url().default("https://gangstapp.vercel.app"),
   /** Optional JSONL file that persists orders across restarts. */
   X402_ORDERS_FILE: z.string().trim().min(1).optional(),
+  /** AI summary in paid reports, bought by the agent over x402. Enabled when the URL is set. */
+  INFERENCE_URL: z
+    .url()
+    .refine((value) => value.startsWith("https://"), "must be an https URL")
+    .optional(),
+  INFERENCE_MODEL: z.string().trim().min(1).default("nvidia/nemotron-3.5-bolt"),
+  /** The provider's account: the agent refuses to pay anyone else. */
+  INFERENCE_PAY_TO: entityId.optional(),
+  /** Default 0.08 HBAR: must stay below the report price so every sale covers its input. */
+  INFERENCE_MAX_TINYBAR_PER_CALL: atomicAmount.default("8000000"),
+  /** Default 2 HBAR per UTC day. */
+  INFERENCE_DAILY_BUDGET_TINYBAR: atomicAmount.default("200000000"),
 });
 
 /** Paid account health report, sold by the agent (enabled with AGENT_ACCOUNT_ID). */
 export interface ReportSettings {
   agentAccountId: string;
   priceTinybar: string;
+  /** AI summary bought by the agent for each paid report. */
+  inference?: InferenceSettings;
 }
 
 export interface SalesSettings {
@@ -93,6 +108,25 @@ export function loadConfig(env: Record<string, string | undefined>): GatewayConf
   if (c.NFT_TOKEN_ID && !c.AGENT_ACCOUNT_ID) {
     throw new Error("invalid gateway configuration: NFT sales need AGENT_ACCOUNT_ID");
   }
+  let inference: InferenceSettings | undefined;
+  if (c.INFERENCE_URL) {
+    const problems = [
+      !c.AGENT_ACCOUNT_ID && "INFERENCE_URL needs AGENT_ACCOUNT_ID (the agent pays)",
+      !c.INFERENCE_PAY_TO && "INFERENCE_URL needs INFERENCE_PAY_TO (the provider's account)",
+      BigInt(c.INFERENCE_MAX_TINYBAR_PER_CALL) >= BigInt(c.REPORT_PRICE_TINYBAR) &&
+        "INFERENCE_MAX_TINYBAR_PER_CALL must be below REPORT_PRICE_TINYBAR (each sale must cover its input)",
+    ].filter(Boolean);
+    if (problems.length) {
+      throw new Error(`invalid gateway configuration: ${problems.join("; ")}`);
+    }
+    inference = {
+      url: c.INFERENCE_URL,
+      model: c.INFERENCE_MODEL,
+      payTo: c.INFERENCE_PAY_TO ?? "",
+      maxTinybarPerCall: BigInt(c.INFERENCE_MAX_TINYBAR_PER_CALL),
+      dailyBudgetTinybar: BigInt(c.INFERENCE_DAILY_BUDGET_TINYBAR),
+    };
+  }
   const sales: SalesSettings | undefined =
     c.NFT_TOKEN_ID && c.AGENT_ACCOUNT_ID
       ? {
@@ -115,7 +149,13 @@ export function loadConfig(env: Record<string, string | undefined>): GatewayConf
     ...(c.X402_IDEMPOTENCY_FILE ? { idempotencyFile: c.X402_IDEMPOTENCY_FILE } : {}),
     ...(sales ? { sales } : {}),
     ...(c.AGENT_ACCOUNT_ID
-      ? { report: { agentAccountId: c.AGENT_ACCOUNT_ID, priceTinybar: c.REPORT_PRICE_TINYBAR } }
+      ? {
+          report: {
+            agentAccountId: c.AGENT_ACCOUNT_ID,
+            priceTinybar: c.REPORT_PRICE_TINYBAR,
+            ...(inference ? { inference } : {}),
+          },
+        }
       : {}),
   };
 }

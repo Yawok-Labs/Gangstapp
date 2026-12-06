@@ -17,6 +17,7 @@
     "poc:verify-tx": "tsx --env-file-if-exists=../../.env scripts/verify-tx.ts",
     "poc:associate": "tsx --env-file-if-exists=../../.env scripts/associate.ts",
     "poc:doctor": "tsx --env-file-if-exists=../../.env scripts/doctor.ts",
+    "poc:inference": "tsx --env-file-if-exists=../../.env scripts/inference-check.ts",
     "nft:collection": "tsx --env-file-if-exists=../../.env scripts/nft-collection.ts",
     "agent:create-account": "tsx --env-file-if-exists=../../.env scripts/create-agent-account.ts",
     "nft:buy": "tsx --env-file-if-exists=../../.env scripts/buy-card.ts"

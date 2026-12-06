@@ -102,6 +102,34 @@ describe("account health report", () => {
     expect(facilitator.settlements).toHaveLength(1);
   });
 
+  it("adds the AI summary to paid reports only, never to the free sample", async () => {
+    const summarized: string[] = [];
+    const withSummary = await createGateway({
+      config: loadConfig({ X402_PAY_TO_ACCOUNT_ID: "0.0.5005", AGENT_ACCOUNT_ID: AGENT }),
+      facilitator,
+      idempotency: new MemoryIdempotencyStore(),
+      receipts: { record: async () => undefined },
+      logger: silentLogger,
+      reportSource: source,
+      reportSummarizer: {
+        summarize: async (report) => {
+          summarized.push(report.account);
+          return { status: "unavailable", reason: "budget_exhausted", note: "test" };
+        },
+      },
+    });
+    const paid = await payingFetch(withSummary)(
+      "http://gateway/api/v1/reports/account-health?account=0.0.4242",
+    );
+    expect(await paid.json()).toMatchObject({
+      account: "0.0.4242",
+      aiSummary: { status: "unavailable" },
+    });
+    const sample = await withSummary.request("/api/v1/reports/account-health/sample");
+    expect(await sample.json()).not.toHaveProperty("report.aiSummary");
+    expect(summarized).toEqual(["0.0.4242"]);
+  });
+
   it("does not charge when the report cannot be built", async () => {
     source.failLoads = true;
     const res = await payingFetch(app)(

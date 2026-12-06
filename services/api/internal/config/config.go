@@ -55,8 +55,10 @@ const (
 	defaultWriteTimeout    = 15 * time.Second
 	defaultShutdownTimeout = 10 * time.Second
 	defaultSyncInterval    = 30 * time.Second
-	// Fee payer of the x402.org facilitator on Hedera testnet (docs/poc/x402-hedera).
-	defaultFacilitators = "0.0.9185802"
+	// Fee payers of x402 facilitators on Hedera testnet: x402.org (the agent's own
+	// sales, docs/poc/x402-hedera) and Blocky402 (Rhizo, from whom the agent buys
+	// inference; observed in Rhizo's 402 on 2026-12-06).
+	defaultFacilitators = "0.0.9185802,0.0.7162784"
 )
 
 var entityID = regexp.MustCompile(`^0\.0\.\d+$`)

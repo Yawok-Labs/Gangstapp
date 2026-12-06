@@ -6,6 +6,8 @@ import { HBAR_ASSET, isEntityId } from "../hedera.js";
 import { RETRY_SAFE_EXTENSIONS } from "../idempotency.js";
 import type { Logger } from "../logger.js";
 
+import type { ReportSummarizer } from "../inference/summary.js";
+
 import { type AccountDataSource, buildAccountReport, hbarString } from "./accountHealth.js";
 
 /**
@@ -30,6 +32,8 @@ export interface ReportDeps {
   maxTimeoutSeconds: number;
   source: AccountDataSource;
   logger: Logger;
+  /** Adds an AI summary bought by the agent to paid reports (never to the free sample). */
+  summarizer?: ReportSummarizer;
   now?: () => Date;
 }
 
@@ -126,13 +130,13 @@ export function mountReportHandler(app: Hono, deps: ReportDeps): void {
       if (!data) {
         return c.json(errorBody("account_not_found", `account ${account} not found`), 404);
       }
-      return c.json(
-        buildAccountReport(data, {
-          network: deps.network,
-          mirrorNodeUrl: deps.mirrorNodeUrl,
-          now: now(),
-        }),
-      );
+      const report = buildAccountReport(data, {
+        network: deps.network,
+        mirrorNodeUrl: deps.mirrorNodeUrl,
+        now: now(),
+      });
+      if (!deps.summarizer) return c.json(report);
+      return c.json({ ...report, aiSummary: await deps.summarizer.summarize(report) });
     } catch (error) {
       deps.logger.log("error", "account report failed", {
         account,

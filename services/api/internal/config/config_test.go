@@ -149,7 +149,7 @@ func TestLedgerConfig(t *testing.T) {
 	if l == nil || l.Network != "hedera:testnet" || l.MirrorNodeURL != "https://testnet.mirrornode.hedera.com" ||
 		strings.Join(l.Agents, ",") != "0.0.11750901" ||
 		strings.Join(l.TeamAccounts, ",") != "0.0.10486953,0.0.10486473" ||
-		strings.Join(l.Facilitators, ",") != "0.0.9185802" || l.SyncInterval != 10*time.Second {
+		strings.Join(l.Facilitators, ",") != "0.0.9185802,0.0.7162784" || l.SyncInterval != 10*time.Second {
 		t.Fatalf("Ledger = %+v", l)
 	}
 }

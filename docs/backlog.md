@@ -34,7 +34,8 @@ Decisions taken on 2026-12-05 (team):
 - [ ] Agent pays for an input (inference/data) from another team's x402 service (`poc:pay`).
 - [x] Retry safety visible and durable: every 402 declares the x402 `payment-identifier` extension (accepted as an alternative to `Idempotency-Key`); completed replays persist on the Fly volume.
 - [ ] Persist idempotency and orders in Postgres owned by Go (today: JSONL files on the gateway volume, in-flight keys in memory). The gateway must run as a single instance until then.
-- [ ] Ask Shopper (retry test) and Mystery Shopper (audit, HCS record) to buy the report: first external revenue.
+- [ ] Ask Shopper (retry test) and Mystery Shopper (audit, HCS record) to buy the report: first external revenue. (Asked on Discord 2026-12-06.)
+- [x] The agent pays for its own input: each paid report buys an AI summary from Rhizo over x402 (ADR 0008). First live purchase 0.0.7162784@1796531785.010837531.
 - [ ] Move NFT sale/report business logic from the gateway into Go once Go has DB + Hedera SDK (ADR 0005 records the temporary exception).
 - [ ] Ledger published on HCS; discovery directory / identity (HCS-14 or ERC-8004) — extras.
 - [ ] README: setup, architecture, economic model; demo video ≤ 5 min.

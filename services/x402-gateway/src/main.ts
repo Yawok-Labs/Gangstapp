@@ -4,6 +4,7 @@ import { HTTPFacilitatorClient } from "@x402/core/server";
 import { createGateway } from "./app.js";
 import { loadConfig } from "./config.js";
 import { FileIdempotencyStore, MemoryIdempotencyStore } from "./idempotency.js";
+import { rhizoSummarizer } from "./inference/summary.js";
 import { jsonLogger } from "./logger.js";
 import { parsePrivateKey } from "./keys.js";
 import { receiptSink } from "./receipts.js";
@@ -18,15 +19,31 @@ try {
     if (file) await assertWritableFile(file);
   }
 
-  let sales;
-  if (config.sales) {
+  // The agent's key signs card deliveries and its own input purchases.
+  const inference = config.report?.inference;
+  let agentKey;
+  if (config.sales || inference) {
     const rawKey = process.env.AGENT_PRIVATE_KEY;
-    if (!rawKey) throw new Error("NFT sales need AGENT_PRIVATE_KEY (hosting secret)");
-    const agentKey = parsePrivateKey(rawKey, process.env.AGENT_KEY_TYPE?.toLowerCase());
-    await assertKeyControlsAccount(config.mirrorNodeUrl, config.sales.agentAccountId, agentKey);
+    if (!rawKey) throw new Error("NFT sales and inference need AGENT_PRIVATE_KEY (hosting secret)");
+    agentKey = parsePrivateKey(rawKey, process.env.AGENT_KEY_TYPE?.toLowerCase());
+    const agentAccountId = config.sales?.agentAccountId ?? config.report?.agentAccountId ?? "";
+    await assertKeyControlsAccount(config.mirrorNodeUrl, agentAccountId, agentKey);
+  }
+
+  let sales;
+  if (config.sales && agentKey) {
     sales = createSalesServices(config.sales, config.mirrorNodeUrl, agentKey, logger);
     sales.delivery.resume();
   }
+  const reportSummarizer =
+    inference && agentKey && config.report
+      ? rhizoSummarizer({
+          settings: inference,
+          agentAccountId: config.report.agentAccountId,
+          agentKey,
+          logger,
+        })
+      : undefined;
 
   const app = await createGateway({
     config,
@@ -37,6 +54,7 @@ try {
     receipts: receiptSink(logger, config.receiptsFile),
     logger,
     ...(sales ? { sales } : {}),
+    ...(reportSummarizer ? { reportSummarizer } : {}),
   });
 
   const server = serve({ fetch: app.fetch, port: config.port }, ({ port }) => {
@@ -48,6 +66,13 @@ try {
       price: config.price,
       sales: config.sales
         ? { tokenId: config.sales.tokenId, seller: config.sales.agentAccountId }
+        : "disabled",
+      inference: inference
+        ? {
+            provider: inference.payTo,
+            model: inference.model,
+            maxTinybar: `${inference.maxTinybarPerCall}`,
+          }
         : "disabled",
     });
   });
