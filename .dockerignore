@@ -1,0 +1,16 @@
+# Build context is the repo root (pnpm workspace). Keep secrets and local
+# artefacts out of every image.
+**/.env
+**/.env.*
+!.env.example
+**/*.pem
+**/*.key
+.local
+.git
+**/node_modules
+**/.next
+**/dist
+**/coverage
+**/test-results
+**/playwright-report
+**/*.jsonl

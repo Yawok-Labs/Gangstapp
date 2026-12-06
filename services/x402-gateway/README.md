@@ -16,6 +16,8 @@ Full PoC guide, status and evidence: [`docs/poc/x402-hedera`](../../docs/poc/x40
 | `pnpm poc:verify-tx <id> --pay-to …` | Check any transaction against an expected transfer              |
 | `pnpm poc:associate [--token 0.0.x]` | Associate the buyer with an HTS token (e.g. testnet USDC)       |
 
+Deploy (Fly.io, Docker): [`docs/services/x402-gateway-deploy.md`](../../docs/services/x402-gateway-deploy.md).
+
 Endpoints: `GET /healthz` (free), `GET /api/v1/poc/report` (paid, sample content).
 
 Configuration: the `X402_*` / `HEDERA_*` variables in the root [`.env.example`](../../.env.example), copied to the repo-root `.env`. The gateway needs **no private key**.

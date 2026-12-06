@@ -6,7 +6,7 @@ Decisions taken on 2026-12-05 (team):
 
 - External agents can buy over x402 on Hedera testnet: **Agent Card NFTs** (HTS) and a **paid agent report**.
 - Initial prices (configurable, testnet HBAR, no real value): **NFT 1 ℏ**, **report 0.1 ℏ**.
-- Hosting: **web on Vercel**, **x402 gateway on Railway**.
+- Hosting: **web on Vercel**, **x402 gateway on Fly.io** (replaced the initial Railway plan).
 - Custody: a **new testnet account dedicated to the agent**. Its key lives only as a hosting secret (never in Git, logs, HCS or the client). Testnet only.
 - Horse racing goes **last**.
 
@@ -16,8 +16,13 @@ Decisions taken on 2026-12-05 (team):
 2. [x] Agent account and HTS NFT collection on testnet (create token, mint the editions, metadata served by the web). **Done:** agent `0.0.11750901`, collection `0.0.11750923` (23 one-of-ones minted, docs/nft/README.md). Duplicate `0.0.11750928` created by mistake and deleted.
 3. [x] Gateway: free catalog + paid NFT purchase over x402 (precheck association **before** charging, transfer after settle, delivery status, no double charge). **Done:** ADR 0005, first testnet sale in docs/nft/README.md. Buyers must be pre-associated (auto-association fee would exceed the price).
 4. [x] Gateway: paid report over x402 (0.1 ℏ), with a free sample. **Done:** account health report from public Mirror Node data (docs/services/account-health-report.md).
-5. [x] Web: Developers page (discovery, curl, x402 flow, testnet setup) and Collection page with live availability. **Done:** also a Reports page with the live free sample. Pages read the gateway from `NEXT_PUBLIC_GATEWAY_URL` (set it on Vercel after the Railway deploy).
-6. [ ] Deploy (Vercel + Railway), end-to-end purchase from an account that is not the agent's, Discord announcement.
+5. [x] Web: Developers page (discovery, curl, x402 flow, testnet setup) and Collection page with live availability. **Done:** also a Reports page with the live free sample. Pages read the gateway from `NEXT_PUBLIC_GATEWAY_URL` (set it on Vercel after the gateway deploy).
+6. [ ] Deploy (Vercel + Fly.io), end-to-end purchase from an account that is not the agent's, Discord announcement.
+   - [x] Gateway container for Fly.io: Dockerfile, `fly.toml`, `pnpm deploy:gateway`, `PORT` support, startup check for writable data files, CI image build (docs/services/x402-gateway-deploy.md).
+   - [ ] Create the Fly app and volume, import the agent key, deploy.
+   - [ ] `NEXT_PUBLIC_GATEWAY_URL` on Vercel + redeploy.
+   - [ ] Live purchase (card + report) against production from a non-agent account.
+   - [ ] Discord announcement (EN/ES).
 
 5b. [x] Web in English and Spanish: English at the root, Spanish under `/es`, EN/ES switcher (ADR 0006). Also fixes the inner-page navbar overflow at ~1280px.
 
@@ -40,4 +45,5 @@ Decisions taken on 2026-12-05 (team):
 - [ ] Review the Night Crew roles/descriptions drafted in `packages/collection`.
 - [ ] Design: final fonts, review hero copy ("race for rewards", "HIGHER STAKES") against the simulation positioning.
 - [ ] Racing: PoC B (The Racing API credentials, licence), Racing Room with real data, free simulated predictions. **Last.**
+- [ ] Deploy the gateway automatically from `main` (GitHub Action with a Fly deploy token).
 - [ ] LICENSE decision.

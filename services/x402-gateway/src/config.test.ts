@@ -25,6 +25,14 @@ describe("loadConfig", () => {
     ).toBe(8402);
   });
 
+  it("listens on the host's PORT unless X402_GATEWAY_PORT is set", () => {
+    expect(loadConfig({ X402_PAY_TO_ACCOUNT_ID: "0.0.5005", PORT: "3000" }).port).toBe(3000);
+    expect(
+      loadConfig({ X402_PAY_TO_ACCOUNT_ID: "0.0.5005", PORT: "3000", X402_GATEWAY_PORT: "8402" })
+        .port,
+    ).toBe(8402);
+  });
+
   it("refuses mainnet", () => {
     expect(() =>
       loadConfig({ X402_PAY_TO_ACCOUNT_ID: "0.0.5005", HEDERA_NETWORK: "hedera:mainnet" }),

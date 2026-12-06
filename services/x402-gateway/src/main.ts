@@ -8,11 +8,15 @@ import { jsonLogger } from "./logger.js";
 import { parsePrivateKey } from "./keys.js";
 import { receiptSink } from "./receipts.js";
 import { assertKeyControlsAccount, createSalesServices } from "./sales/setup.js";
+import { assertWritableFile } from "./storage.js";
 
 const logger = jsonLogger();
 
 try {
   const config = loadConfig(process.env);
+  for (const file of [config.receiptsFile, config.sales?.ordersFile]) {
+    if (file) await assertWritableFile(file);
+  }
 
   let sales;
   if (config.sales) {
