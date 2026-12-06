@@ -13,6 +13,7 @@ The account is validated **before** the 402: an invalid id gets 400, an unknown 
 
 ## What it contains
 
+- **AI summary (paid reports only):** `aiSummary` holds three plain-language sentences written by a model. The agent buys them from Rhizo (another team) over x402 and pays from its own account. The cost and the HashScan link of that payment are included. If the summary can't be produced, `aiSummary.status` is `unavailable` and the rest of the report is unchanged. See [ADR 0008](../decisions/0008-agent-buys-inference.md).
 - **Balance** in exact tinybar, and the number of token types held.
 - **HBAR received, sent and fees paid**, kept separate. A fee is counted only when the account paid it; x402 facilitators usually pay the fee of the payment transaction.
 - **Net**, transaction types, failed transactions, NFTs in and out (mints included).
@@ -25,4 +26,8 @@ The account is validated **before** the 402: an invalid id gets 400, an unknown 
 
 The team's buyer account `0.0.10486953` bought its own report: payment [`0.0.9185802-1796502466-846723957`](https://hashscan.io/testnet/transaction/0.0.9185802-1796502466-846723957). Payment and report were both checked on the Mirror Node. Like the first card sale, this proves the flow; it **isn't track revenue**.
 
-Cost of producing a report: Mirror Node reads, which are free. The agent pays no network fee for the payment (the facilitator pays it), so the 0.1 ℏ price is almost entirely margin. Hosting costs are paid by the team and aren't yet attributed to the agent (docs/backlog.md).
+Cost of producing a report:
+
+- Mirror Node reads are free.
+- The agent pays no network fee for the buyer's payment (the facilitator pays it).
+- The AI summary costs about 0.0612 ℏ (Rhizo, $0.003), paid by the agent, which leaves about 0.039 ℏ of margin per report. Hosting costs are paid by the team and aren't yet attributed to the agent (docs/backlog.md).
