@@ -28,7 +28,9 @@ Decisions taken on 2026-12-05 (team):
 
 ## Next — track requirements (Hedera "Most Profitable Agent")
 
-- [ ] Ledger of income and costs per agent (Go + Postgres), fed by gateway receipts; separate funding/faucet from revenue.
+- [x] Ledger of income and costs per agent (Go + Postgres), built from the agent's on-chain transactions; separates funding, revenue (external vs team), refunds, setup and operating costs; reconciles with the on-chain balance (ADR 0007, docs/services/agent-ledger.md).
+- [ ] Deploy the Go API + Postgres (Fly) and show the ledger on the web (public page with HashScan links).
+- [ ] Label ledger revenue with what was sold (card serial, report) from gateway receipts.
 - [ ] Agent pays for an input (inference/data) from another team's x402 service (`poc:pay`).
 - [ ] Persist idempotency and orders in Postgres owned by Go (today: in memory in the gateway; orders optionally in a JSONL file). The gateway must run as a single instance until then.
 - [ ] Move NFT sale/report business logic from the gateway into Go once Go has DB + Hedera SDK (ADR 0005 records the temporary exception).
