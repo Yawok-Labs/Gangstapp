@@ -66,7 +66,7 @@ describe("ledgerMessages", () => {
     );
     expect(messages.map((m) => m.timestamp)).toEqual(["200.000000001", "300.1"]);
     const first = JSON.parse(messages[0]?.body ?? "") as { schema: string; legs: unknown[] };
-    expect(first.schema).toBe("gangstapp.ledger/1");
+    expect(first.schema).toBe("gangstapp.ledger/2");
     expect(first.legs).toHaveLength(2);
   });
 
@@ -86,7 +86,7 @@ describe("LedgerPublisher", () => {
     const entries = [entry("2.0"), entry("1.0")];
     const first = new LedgerPublisher({
       apiUrl: "https://api.test",
-      agentAccountId: AGENT,
+      accounts: [AGENT],
       sink,
       logger: silentLogger,
       dailyLimit: 10,
@@ -105,7 +105,7 @@ describe("LedgerPublisher", () => {
       )) as unknown as typeof fetch;
     const restarted = new LedgerPublisher({
       apiUrl: "https://api.test",
-      agentAccountId: AGENT,
+      accounts: [AGENT],
       sink,
       logger: silentLogger,
       dailyLimit: 10,
@@ -122,7 +122,7 @@ describe("LedgerPublisher", () => {
       Promise.resolve(new Response("", { status: 503 }))) as unknown as typeof fetch;
     const publisher = new LedgerPublisher({
       apiUrl: "https://api.test",
-      agentAccountId: AGENT,
+      accounts: [AGENT],
       sink,
       logger: silentLogger,
       dailyLimit: 10,
@@ -138,7 +138,7 @@ describe("LedgerPublisher", () => {
     const sink = recordingSink();
     const publisher = new LedgerPublisher({
       apiUrl: "https://api.test",
-      agentAccountId: AGENT,
+      accounts: [AGENT],
       sink,
       logger: silentLogger,
       dailyLimit: 2,
@@ -164,7 +164,7 @@ describe("LedgerPublisher", () => {
     };
     const publisher = new LedgerPublisher({
       apiUrl: "https://api.test",
-      agentAccountId: AGENT,
+      accounts: [AGENT],
       sink,
       logger: silentLogger,
       dailyLimit: 10,
@@ -192,7 +192,7 @@ describe("LedgerPublisher", () => {
     }) as unknown as typeof fetch;
     const publisher = new LedgerPublisher({
       apiUrl: "https://api.test",
-      agentAccountId: AGENT,
+      accounts: [AGENT],
       sink,
       logger: silentLogger,
       dailyLimit: 10,
@@ -211,7 +211,7 @@ describe("HCS ledger config", () => {
   const base = { X402_PAY_TO_ACCOUNT_ID: "0.0.5005", HCS_LEDGER_TOPIC_ID: "0.0.777" };
 
   it("needs the agent account and the ledger API", () => {
-    expect(() => loadConfig(base)).toThrow(/AGENT_ACCOUNT_ID.*LEDGER_API_URL/);
+    expect(() => loadConfig(base)).toThrow(/publisher \(ottavio\).*LEDGER_API_URL/);
     expect(() =>
       loadConfig({ ...base, AGENT_ACCOUNT_ID: AGENT, LEDGER_API_URL: "http://api.example" }),
     ).toThrow(/https/);
@@ -223,7 +223,9 @@ describe("HCS ledger config", () => {
         .hcsLedger,
     ).toEqual({
       topicId: "0.0.777",
+      publisher: "ottavio",
       agentAccountId: AGENT,
+      accounts: [AGENT],
       apiUrl: "https://api.example",
       dailyLimit: 200,
       intervalMs: 60_000,

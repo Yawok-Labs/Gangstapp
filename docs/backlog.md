@@ -50,8 +50,10 @@ Decisions taken on 2026-12-05 (team):
 - [ ] OpenAPI contract (`docs/api/openapi.yaml`) and generated `packages/api-client` (the web validates gateway responses by hand in `apps/web/src/lib/gateway.server.ts` until then).
 - [ ] Review the Spanish copy (ADR 0006) with a native speaker, especially the hero ("Haz tu jugada") and card roles.
 - [x] Mobile app (Expo SDK 58), the owner's command center (ADR 0010): Home, Agents, agent detail, Market (cards, racing preview, services), Activity, transaction sheet and Profile, all on live data. The web build runs in the browser.
-- [ ] Create the Hedera accounts of Augusto (treasury), Lenny (HCS books) and Fiore (procurement) and give each its job.
-- [ ] Operator endpoints: pause an agent and commission Fiore, protected by the operator key.
+- [x] The family has four real accounts, each with a job (ADR 0011): Augusto `0.0.11758069` (treasury top-ups), Ottavio `0.0.11750901` (services), Lenny `0.0.11758071` (family books on HCS topic `0.0.11758126`), Fiore `0.0.11758074` (buys a books review from Rhizo when commissioned; first live purchase `0.0.7162784@1796539734.817306153`).
+- [x] Operator endpoints: pause/resume an agent and commission Fiore, protected by the operator key; wired into the mobile app.
+- [ ] Deploy: set the family keys and `OPERATOR_KEY_SHA256` as Fly secrets, deploy the gateway and the Go API (new `LEDGER_AGENT_ACCOUNTS`).
+- [ ] Web export of the mobile app for judges (no Expo install).
 - [ ] HashPack sign-in on mobile (PoC A).
 - [ ] Review the Night Crew roles/descriptions drafted in `packages/collection`.
 - [ ] Design: final fonts, review hero copy ("race for rewards", "HIGHER STAKES") against the simulation positioning.

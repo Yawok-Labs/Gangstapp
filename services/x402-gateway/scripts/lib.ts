@@ -76,3 +76,12 @@ export function cliArgs() {
     allowPositionals: true,
   }).values;
 }
+
+/** Sets KEY=value in .env text, replacing the existing line or appending one. */
+export function setEnv(text: string, key: string, value: string): string {
+  const line = `${key}=${value}`;
+  const pattern = new RegExp(`^${key}=.*$`, "m");
+  return pattern.test(text)
+    ? text.replace(pattern, line)
+    : `${text.replace(/\n*$/, "\n")}${line}\n`;
+}

@@ -10,7 +10,10 @@
  */
 
 /** HCS topic where the agent publishes its ledger (ADR 0009). */
-export const HCS_LEDGER_TOPIC = "0.0.11757512";
+/** The family's books on HCS, written by Lenny (ADR 0011). */
+export const HCS_LEDGER_TOPIC = "0.0.11758126";
+/** Ottavio's earlier topic (ADR 0009), kept as history; no longer written to. */
+export const HCS_LEDGER_TOPIC_V1 = "0.0.11757512";
 /** The first Gangstapp agent (Ottavio, the Consigliere). */
 export const AGENT_ACCOUNT = "0.0.11750901";
 

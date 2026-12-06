@@ -15,9 +15,11 @@ kill_timeout = "15s"
   API_PORT = "8080"
   LOG_LEVEL = "info"
   HEDERA_NETWORK = "hedera:testnet"
-  LEDGER_AGENT_ACCOUNTS = "0.0.11750901"
-  # The team's own accounts: their payments are funding or non-eligible revenue.
-  LEDGER_TEAM_ACCOUNTS = "0.0.10486953,0.0.10486473"
+  # The family (ADR 0011): Ottavio, Augusto, Lenny, Fiore — each with its own ledger.
+  LEDGER_AGENT_ACCOUNTS = "0.0.11750901,0.0.11758069,0.0.11758071,0.0.11758074"
+  # The team's own accounts, plus every family account: payments between them are
+  # capital (funding / withdrawal) or non-eligible revenue, never external revenue.
+  LEDGER_TEAM_ACCOUNTS = "0.0.10486953,0.0.10486473,0.0.11750901,0.0.11758069,0.0.11758071,0.0.11758074"
   LEDGER_SYNC_INTERVAL = "30s"
   # DATABASE_URL (Neon, direct connection, not the pooler) is a Fly secret, never in this file.
 

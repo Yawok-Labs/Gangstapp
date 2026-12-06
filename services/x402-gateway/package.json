@@ -20,6 +20,8 @@
     "poc:inference": "tsx --env-file-if-exists=../../.env scripts/inference-check.ts",
     "hcs:topic": "tsx --env-file-if-exists=../../.env scripts/hcs-topic.ts",
     "hcs:publish": "tsx --env-file-if-exists=../../.env scripts/hcs-publish.ts",
+    "family:create-account": "tsx --env-file-if-exists=../../.env scripts/create-family-account.ts",
+    "family:operator-key": "tsx --env-file-if-exists=../../.env scripts/operator-key.ts",
     "nft:collection": "tsx --env-file-if-exists=../../.env scripts/nft-collection.ts",
     "agent:create-account": "tsx --env-file-if-exists=../../.env scripts/create-agent-account.ts",
     "nft:buy": "tsx --env-file-if-exists=../../.env scripts/buy-card.ts"

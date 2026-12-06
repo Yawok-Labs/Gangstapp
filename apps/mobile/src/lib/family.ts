@@ -36,9 +36,14 @@ export const FAMILY: readonly FamilyAgent[] = [
     species: "Gorilla",
     role: "Treasury",
     job: "Holds the family reserve and tops up any agent that falls below its minimum.",
+    account: "0.0.11758069",
     portrait: require("../../assets/art/agents/the-don.webp"),
     backdrop: "#5b2a86",
-    guardrails: ["Moves HBAR only between family accounts", "Keeps a minimum reserve"],
+    guardrails: [
+      "Moves HBAR only to family accounts (capital, never revenue)",
+      "Tops up below 3 ℏ, back to 8 ℏ",
+      "Max 20 ℏ a day; never goes below its own 10 ℏ reserve",
+    ],
   },
   {
     id: "ottavio",
@@ -65,9 +70,14 @@ export const FAMILY: readonly FamilyAgent[] = [
     species: "Owl",
     role: "Books",
     job: "Keeps the family's books and publishes every transaction on Hedera Consensus Service.",
+    account: "0.0.11758071",
     portrait: require("../../assets/art/agents/the-accountant.webp"),
     backdrop: "#2b4a8a",
-    guardrails: ["Max 200 HCS messages per day", "Max fee 1 ℏ per message"],
+    guardrails: [
+      "Only it can write to the books topic (submit key)",
+      "Max 200 HCS messages per day",
+      "Max fee 1 ℏ per message",
+    ],
   },
   {
     id: "fiore",
@@ -76,10 +86,16 @@ export const FAMILY: readonly FamilyAgent[] = [
     title: "The Broker",
     species: "Fox",
     role: "Procurement",
-    job: "Buys services from other teams when the family commissions a job.",
+    job: "Buys services from other teams when the family commissions a job: today, an AI read of the family’s books from Rhizo.",
+    account: "0.0.11758074",
     portrait: require("../../assets/art/agents/the-broker.webp"),
     backdrop: "#7a3a1f",
-    guardrails: ["Allowlisted providers only", "Price cap per job and daily budget"],
+    guardrails: [
+      "Pays only Rhizo (0.0.11716689), in HBAR, on testnet",
+      "Max 0.08 ℏ per job",
+      "Daily budget: 1 ℏ",
+      "Acts only when the owner commissions it",
+    ],
   },
 ];
 

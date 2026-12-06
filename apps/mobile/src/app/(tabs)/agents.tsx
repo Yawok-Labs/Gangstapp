@@ -2,6 +2,7 @@ import { Link } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { Body, Chip, Header, Panel, Portrait, Screen } from "@/components/ui";
+import { StatusChip } from "@/components/status";
 import { FAMILY } from "@/lib/family";
 import { useFamilyData } from "@/lib/family-data";
 import { formatHbar, toTinybar } from "@/lib/money";
@@ -43,9 +44,7 @@ export default function Agents() {
                   <View style={styles.info}>
                     <View style={styles.nameRow}>
                       <Text style={styles.name}>{a.nickname}</Text>
-                      <Chip tone={a.account ? "green" : "muted"} dashed={!a.account}>
-                        {a.account ? "Active" : "Being set up"}
-                      </Chip>
+                      <StatusChip agent={a} />
                     </View>
                     <Text style={styles.title}>
                       {a.title} · {a.role}
