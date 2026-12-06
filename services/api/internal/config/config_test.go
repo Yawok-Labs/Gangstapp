@@ -125,3 +125,51 @@ func TestLoadReportsAllErrors(t *testing.T) {
 		}
 	}
 }
+
+func TestLedgerDisabledWithoutDatabase(t *testing.T) {
+	t.Parallel()
+	cfg, err := config.Load(lookupFrom(map[string]string{"LEDGER_AGENT_ACCOUNTS": "0.0.1"}))
+	if err != nil || cfg.Ledger != nil {
+		t.Fatalf("Ledger = %+v, err = %v; want disabled", cfg.Ledger, err)
+	}
+}
+
+func TestLedgerConfig(t *testing.T) {
+	t.Parallel()
+	cfg, err := config.Load(lookupFrom(map[string]string{
+		"DATABASE_URL":          "postgres://u:p@db:5432/gangstapp",
+		"LEDGER_AGENT_ACCOUNTS": "0.0.11750901",
+		"LEDGER_TEAM_ACCOUNTS":  " 0.0.10486953 , 0.0.10486473 ",
+		"LEDGER_SYNC_INTERVAL":  "10s",
+	}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	l := cfg.Ledger
+	if l == nil || l.Network != "hedera:testnet" || l.MirrorNodeURL != "https://testnet.mirrornode.hedera.com" ||
+		strings.Join(l.Agents, ",") != "0.0.11750901" ||
+		strings.Join(l.TeamAccounts, ",") != "0.0.10486953,0.0.10486473" ||
+		strings.Join(l.Facilitators, ",") != "0.0.9185802" || l.SyncInterval != 10*time.Second {
+		t.Fatalf("Ledger = %+v", l)
+	}
+}
+
+func TestLedgerConfigInvalid(t *testing.T) {
+	t.Parallel()
+	_, err := config.Load(lookupFrom(map[string]string{
+		"DATABASE_URL":           "mysql://nope",
+		"HEDERA_NETWORK":         "hedera:mainnet",
+		"LEDGER_TEAM_ACCOUNTS":   "0.0.1,not-an-id",
+		"LEDGER_SYNC_INTERVAL":   "10ms",
+		"HEDERA_MIRROR_NODE_URL": "ftp://x",
+	}))
+	if err == nil {
+		t.Fatal("expected errors")
+	}
+	for _, key := range []string{"DATABASE_URL", "HEDERA_NETWORK", "LEDGER_AGENT_ACCOUNTS", "LEDGER_TEAM_ACCOUNTS",
+		"LEDGER_SYNC_INTERVAL", "HEDERA_MIRROR_NODE_URL"} {
+		if !strings.Contains(err.Error(), key) {
+			t.Errorf("error does not mention %s: %v", key, err)
+		}
+	}
+}
