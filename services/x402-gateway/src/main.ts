@@ -3,7 +3,7 @@ import { HTTPFacilitatorClient } from "@x402/core/server";
 
 import { createGateway } from "./app.js";
 import { loadConfig } from "./config.js";
-import { MemoryIdempotencyStore } from "./idempotency.js";
+import { FileIdempotencyStore, MemoryIdempotencyStore } from "./idempotency.js";
 import { jsonLogger } from "./logger.js";
 import { parsePrivateKey } from "./keys.js";
 import { receiptSink } from "./receipts.js";
@@ -14,7 +14,7 @@ const logger = jsonLogger();
 
 try {
   const config = loadConfig(process.env);
-  for (const file of [config.receiptsFile, config.sales?.ordersFile]) {
+  for (const file of [config.receiptsFile, config.sales?.ordersFile, config.idempotencyFile]) {
     if (file) await assertWritableFile(file);
   }
 
@@ -31,7 +31,9 @@ try {
   const app = await createGateway({
     config,
     facilitator: new HTTPFacilitatorClient({ url: config.facilitatorUrl }),
-    idempotency: new MemoryIdempotencyStore(),
+    idempotency: config.idempotencyFile
+      ? new FileIdempotencyStore(config.idempotencyFile)
+      : new MemoryIdempotencyStore(),
     receipts: receiptSink(logger, config.receiptsFile),
     logger,
     ...(sales ? { sales } : {}),
