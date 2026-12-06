@@ -17,7 +17,9 @@ import {
   Segmented,
   Unavailable,
 } from "@/components/ui";
-import { fetchCollection } from "@/lib/api";
+import { type Commission, fetchCollection, fetchCommissions, operatorPost } from "@/lib/api";
+import { useFamilyStatus } from "@/lib/family-status";
+import { utc } from "@/lib/labels";
 import { config } from "@/lib/config";
 import { agentById } from "@/lib/family";
 import { useSession } from "@/lib/session";
@@ -163,19 +165,82 @@ function Services() {
             Fiore pays from its own account, only to Rhizo, under its price cap and daily budget.
           </Body>
         </View>
-        <PixelButton
-          label="Commission Fiore · ~0.06 ℏ"
-          disabled={!operatorKey || !fiore?.account}
-          hint="Needs the operator key and Fiore's account"
-        />
-        <Text style={styles.note}>
-          {!fiore?.account
-            ? "Fiore's account is being set up."
-            : !operatorKey
-              ? "Needs the operator key (Profile tab)."
-              : ""}
-        </Text>
+        <CommissionDesk enabled={Boolean(operatorKey && fiore?.account)} />
       </Panel>
+    </>
+  );
+}
+
+/**
+ * Commissions Fiore: it pays Rhizo from its own account for a read of the
+ * family's books. A fresh Idempotency-Key per tap; a retry of the same tap
+ * returns the same commission instead of paying twice.
+ */
+function CommissionDesk({ enabled }: { enabled: boolean }) {
+  const { operatorKey } = useSession();
+  const { statusOf } = useFamilyStatus();
+  const { remote, refresh } = useRemote(fetchCommissions);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string>();
+  const paused = statusOf("fiore") === "paused";
+  const latest = remote.state === "ready" ? remote.data[0] : undefined;
+
+  async function commission() {
+    if (!operatorKey) return;
+    setBusy(true);
+    setError(undefined);
+    const key = `mobile-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+    const result = await operatorPost<{ commission: Commission }>(
+      "/api/v1/family/commissions",
+      operatorKey,
+      key,
+    );
+    if (!result.ok) setError(result.message);
+    await refresh();
+    setBusy(false);
+  }
+
+  return (
+    <>
+      <PixelButton
+        label={busy ? "Fiore is buying…" : "Commission Fiore · ~0.06 ℏ"}
+        disabled={!enabled || busy || paused}
+        hint="Needs the operator key"
+        onPress={() => void commission()}
+      />
+      <Text style={styles.note} accessibilityLiveRegion="polite">
+        {error ??
+          (!operatorKey
+            ? "Needs the operator key (Profile tab)."
+            : paused
+              ? "Fiore is paused. Resume it from the Crew tab."
+              : "")}
+      </Text>
+      {latest ? (
+        <View style={styles.answer}>
+          <Text style={styles.answerKicker}>Latest read · {utc(latest.requestedAt)}</Text>
+          {latest.result.status === "ok" ? (
+            <>
+              <Body>{latest.result.text}</Body>
+              <Body muted style={styles.small}>
+                Fiore paid {latest.result.provider} {latest.result.cost.hbar} ℏ from its own
+                account.
+              </Body>
+              <PixelButton
+                label="Fiore’s payment on HashScan ↗"
+                variant="secondary"
+                onPress={() =>
+                  void Linking.openURL(
+                    latest.result.status === "ok" ? latest.result.payment.hashscanUrl : "",
+                  )
+                }
+              />
+            </>
+          ) : (
+            <Body muted>{latest.result.note}</Body>
+          )}
+        </View>
+      ) : null}
     </>
   );
 }
@@ -209,6 +274,20 @@ function Service({
 }
 
 const styles = StyleSheet.create({
+  answer: {
+    gap: space.sm,
+    padding: space.md,
+    borderWidth: 2,
+    borderColor: color.blue700,
+    backgroundColor: color.navy850,
+  },
+  answerKicker: {
+    fontFamily: font.label,
+    color: color.orange500,
+    fontSize: 10,
+    letterSpacing: 1,
+    textTransform: "uppercase",
+  },
   supply: { fontFamily: font.pixel, color: color.up, fontSize: 30 },
   supplyOf: { fontFamily: font.uiSemi, color: color.textMuted, fontSize: 14 },
   small: { fontSize: 12, lineHeight: 17 },

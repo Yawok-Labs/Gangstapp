@@ -4,7 +4,6 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { LedgerRow } from "@/components/ledger";
 import {
   Body,
-  Chip,
   Grid,
   Header,
   Loading,
@@ -14,6 +13,7 @@ import {
   Stat,
   Unavailable,
 } from "@/components/ui";
+import { StatusChip } from "@/components/status";
 import { FAMILY } from "@/lib/family";
 import { useFamilyData } from "@/lib/family-data";
 import { formatHbar, toTinybar } from "@/lib/money";
@@ -127,9 +127,7 @@ export default function Home() {
                             dim={!a.account}
                           />
                           <Text style={styles.memberName}>{a.nickname}</Text>
-                          <Chip tone={a.account ? "green" : "muted"} dashed={!a.account}>
-                            {a.account ? "Active" : "Setup"}
-                          </Chip>
+                          <StatusChip agent={a} compact />
                         </Pressable>
                       </Link>
                     ))}

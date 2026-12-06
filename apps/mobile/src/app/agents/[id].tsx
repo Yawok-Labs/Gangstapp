@@ -4,7 +4,7 @@ import * as Linking from "expo-linking";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { LedgerRow } from "@/components/ledger";
+import { describe, LedgerRow } from "@/components/ledger";
 import {
   Body,
   Chip,
@@ -27,6 +27,9 @@ import { useFamilyData } from "@/lib/family-data";
 import { utc } from "@/lib/labels";
 import { formatHbar, toTinybar } from "@/lib/money";
 import { useSession } from "@/lib/session";
+import { useFamilyStatus } from "@/lib/family-status";
+import { operatorPost } from "@/lib/api";
+import { StatusChip } from "@/components/status";
 import { color, font, space, touch } from "@/theme/tokens";
 
 type Tab = "summary" | "finances" | "logs" | "config";
@@ -43,7 +46,6 @@ export default function AgentDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const agent = agentById(id);
   const { remote, refreshing, refresh } = useFamilyData();
-  const { operatorKey } = useSession();
   const [tab, setTab] = useState<Tab>("summary");
 
   if (!agent) {
@@ -84,9 +86,10 @@ export default function AgentDetail() {
           <Text style={styles.name} accessibilityRole="header">
             {agent.nickname}
           </Text>
-          <Chip tone={agent.account ? "green" : "muted"} dashed={!agent.account}>
-            {agent.account ? `Active · ${agent.role}` : "Being set up"}
-          </Chip>
+          <View style={styles.chips}>
+            <StatusChip agent={agent} />
+            <Chip tone="blue">{agent.role}</Chip>
+          </View>
           {agent.account ? (
             <Pressable
               onPress={() => void Linking.openURL(hashscan.account(agent.account ?? ""))}
@@ -133,23 +136,18 @@ export default function AgentDetail() {
           <Panel title="Last decision">
             {lastInput ? (
               <Body>
-                Bought an AI summary from Rhizo for {h(lastInput.hbar)} on{" "}
-                {utc(lastInput.consensusAt)}: right payee, price under the cap, inside the daily
-                budget.
+                Bought from Rhizo for {h(lastInput.hbar)} on {utc(lastInput.consensusAt)}: right
+                payee, price under the cap, inside the daily budget.
+              </Body>
+            ) : entries[0] ? (
+              <Body>
+                {describe(entries[0])} · {h(entries[0].hbar)} on {utc(entries[0].consensusAt)}.
               </Body>
             ) : (
-              <Body muted>No purchases recorded yet.</Body>
+              <Body muted>Nothing recorded yet.</Body>
             )}
           </Panel>
-          <PixelButton
-            label="Pause agent"
-            variant="secondary"
-            disabled={!operatorKey}
-            hint={operatorKey ? undefined : "Needs the operator key (Profile)"}
-          />
-          {!operatorKey ? (
-            <Text style={styles.note}>Pausing needs the operator key (Profile tab).</Text>
-          ) : null}
+          <PauseControl agentId={agent.id} nickname={agent.nickname} />
         </>
       ) : tab === "finances" ? (
         <Panel title="Books">
@@ -196,6 +194,56 @@ export default function AgentDetail() {
   );
 }
 
+/** Pause stops the agent's job before any money moves; resume restores it. */
+function PauseControl({ agentId, nickname }: { agentId: string; nickname: string }) {
+  const { operatorKey } = useSession();
+  const { statusOf, refresh } = useFamilyStatus();
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string>();
+  const status = statusOf(agentId);
+  const paused = status === "paused";
+
+  async function toggle() {
+    if (!operatorKey) return;
+    setBusy(true);
+    setMessage(undefined);
+    const action = paused ? "resume" : "pause";
+    const result = await operatorPost<{ status: string }>(
+      `/api/v1/family/agents/${agentId}/${action}`,
+      operatorKey,
+    );
+    await refresh();
+    setBusy(false);
+    setMessage(
+      result.ok
+        ? paused
+          ? `${nickname} is back at work.`
+          : `${nickname} is paused: its job stops before any money moves.`
+        : result.message,
+    );
+  }
+
+  return (
+    <>
+      <PixelButton
+        label={busy ? "Sending…" : paused ? `Resume ${nickname}` : `Pause ${nickname}`}
+        variant={paused ? "primary" : "secondary"}
+        disabled={!operatorKey || busy || status === "unknown"}
+        hint={operatorKey ? undefined : "Needs the operator key (Profile)"}
+        onPress={() => void toggle()}
+      />
+      <Text style={styles.note} accessibilityLiveRegion="polite">
+        {message ??
+          (!operatorKey
+            ? "Pausing needs the operator key (Profile tab)."
+            : status === "unknown"
+              ? "The gateway can’t be reached; status unknown."
+              : "")}
+      </Text>
+    </>
+  );
+}
+
 function Row({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return (
     <View style={styles.bookRow}>
@@ -206,6 +254,7 @@ function Row({ label, value, strong }: { label: string; value: string; strong?: 
 }
 
 const styles = StyleSheet.create({
+  chips: { flexDirection: "row", gap: space.xs, flexWrap: "wrap" },
   back: { flexDirection: "row", alignItems: "center", minHeight: touch, alignSelf: "flex-start" },
   backText: {
     fontFamily: font.label,

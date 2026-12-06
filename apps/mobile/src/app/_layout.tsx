@@ -13,6 +13,7 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 
 import { FamilyDataProvider } from "@/lib/family-data";
+import { FamilyStatusProvider } from "@/lib/family-status";
 import { SessionProvider, useSession } from "@/lib/session";
 import { color } from "@/theme/tokens";
 
@@ -67,7 +68,9 @@ export default function RootLayout() {
   return (
     <SessionProvider>
       <FamilyDataProvider>
-        <Navigator />
+        <FamilyStatusProvider>
+          <Navigator />
+        </FamilyStatusProvider>
       </FamilyDataProvider>
     </SessionProvider>
   );
