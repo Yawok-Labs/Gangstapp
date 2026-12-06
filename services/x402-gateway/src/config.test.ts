@@ -12,6 +12,7 @@ describe("loadConfig", () => {
       price: { asset: "0.0.0", amount: "1000000" },
       maxTimeoutSeconds: 60,
       mirrorNodeUrl: "https://testnet.mirrornode.hedera.com",
+      family: { accounts: {} },
     });
   });
 

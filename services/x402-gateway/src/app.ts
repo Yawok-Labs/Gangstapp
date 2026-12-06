@@ -8,6 +8,7 @@ import { type Context, Hono, type Next } from "hono";
 import { cors } from "hono/cors";
 
 import type { GatewayConfig } from "./config.js";
+import { type FamilyDeps, mountFamilyRoutes, refuseWhilePaused } from "./family/routes.js";
 import {
   IDEMPOTENCY_HEADER,
   type IdempotencyStore,
@@ -53,6 +54,8 @@ export interface GatewayDeps {
   reportSource?: AccountDataSource;
   /** AI summary of paid reports, bought by the agent (when inference is configured). */
   reportSummarizer?: ReportSummarizer;
+  /** The family's state, Fiore's commissions and Augusto's treasury (ADR 0011). */
+  family?: Omit<FamilyDeps, "settings">;
 }
 
 /**
@@ -151,7 +154,13 @@ export async function createGateway(deps: GatewayDeps): Promise<Hono> {
     cors({
       origin: "*",
       allowMethods: ["GET", "POST", "OPTIONS"],
-      allowHeaders: ["Content-Type", "Idempotency-Key", "PAYMENT-SIGNATURE", "X-PAYMENT"],
+      allowHeaders: [
+        "Content-Type",
+        "Idempotency-Key",
+        "PAYMENT-SIGNATURE",
+        "X-PAYMENT",
+        "Authorization",
+      ],
       exposeHeaders: ["PAYMENT-REQUIRED", "PAYMENT-RESPONSE", "Location"],
     }),
   );
@@ -175,6 +184,14 @@ export async function createGateway(deps: GatewayDeps): Promise<Hono> {
     await next();
   };
   app.use(PAID_REPORT_PATH, checkIdempotencyKey);
+
+  // The owner can pause Ottavio: its paid routes refuse before any payment.
+  if (deps.family) {
+    mountFamilyRoutes(app, { ...deps.family, settings: config.family });
+    const paused = refuseWhilePaused(deps.family.state, "ottavio");
+    if (report) app.use(REPORT_PATH, paused);
+    if (sales) app.use(PURCHASE_ROUTE, paused);
+  }
 
   if (report) {
     app.use(REPORT_PATH, checkIdempotencyKey);

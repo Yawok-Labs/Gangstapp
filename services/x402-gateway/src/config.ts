@@ -1,6 +1,8 @@
 import { z } from "zod";
 
 import { HBAR_ASSET, HEDERA_TESTNET, TESTNET_MIRROR_NODE_URL, isEntityId } from "./hedera.js";
+import type { FamilyAgentId } from "./family/agents.js";
+import type { TreasuryPolicy } from "./family/treasury.js";
 import type { InferenceSettings } from "./inference/summary.js";
 
 const entityId = z.string().trim().refine(isEntityId, "must be a Hedera account id like 0.0.12345");
@@ -64,6 +66,27 @@ const schema = z.object({
     .optional(),
   HCS_LEDGER_DAILY_MESSAGES: z.coerce.number().int().min(1).max(5000).default(200),
   HCS_LEDGER_INTERVAL_SECONDS: z.coerce.number().int().min(10).max(3600).default(60),
+  /** Which family agent signs the HCS ledger (its key must be the topic's submit key). */
+  HCS_LEDGER_PUBLISHER: z.enum(["ottavio", "lenny"]).default("ottavio"),
+  // --- The family (ADR 0011): each agent has its own account ---
+  AUGUSTO_ACCOUNT_ID: entityId.optional(),
+  LENNY_ACCOUNT_ID: entityId.optional(),
+  FIORE_ACCOUNT_ID: entityId.optional(),
+  /** SHA-256 (hex) of the operator key; enables pause and commission endpoints. */
+  OPERATOR_KEY_SHA256: z
+    .string()
+    .trim()
+    .regex(/^[0-9a-f]{64}$/, "must be the hex SHA-256 of the operator key")
+    .optional(),
+  FAMILY_STATE_FILE: z.string().trim().min(1).optional(),
+  COMMISSIONS_FILE: z.string().trim().min(1).optional(),
+  FIORE_MAX_TINYBAR_PER_JOB: atomicAmount.default("8000000"),
+  FIORE_DAILY_BUDGET_TINYBAR: atomicAmount.default("100000000"),
+  TREASURY_MIN_TINYBAR: atomicAmount.default("300000000"),
+  TREASURY_TARGET_TINYBAR: atomicAmount.default("800000000"),
+  TREASURY_DAILY_LIMIT_TINYBAR: atomicAmount.default("2000000000"),
+  TREASURY_RESERVE_TINYBAR: atomicAmount.default("1000000000"),
+  TREASURY_INTERVAL_SECONDS: z.coerce.number().int().min(30).max(86400).default(300),
 });
 
 /** Paid account health report, sold by the agent (enabled with AGENT_ACCOUNT_ID). */
@@ -82,13 +105,27 @@ export interface SalesSettings {
   ordersFile?: string;
 }
 
-/** Ledger published on HCS by the agent (enabled with HCS_LEDGER_TOPIC_ID). */
+/** Ledger published on HCS by a family agent (enabled with HCS_LEDGER_TOPIC_ID). */
 export interface HcsLedgerSettings {
   topicId: string;
+  publisher: FamilyAgentId;
+  /** The publisher's account (it signs and pays). */
   agentAccountId: string;
+  /** Every family account whose ledger is published. */
+  accounts: string[];
   apiUrl: string;
   dailyLimit: number;
   intervalMs: number;
+}
+
+export interface FamilySettings {
+  accounts: Partial<Record<FamilyAgentId, string>>;
+  operatorKeySha256?: string;
+  stateFile?: string;
+  commissionsFile?: string;
+  ledgerApiUrl?: string;
+  procurement?: { maxTinybarPerJob: bigint; dailyBudgetTinybar: bigint };
+  treasury?: TreasuryPolicy & { intervalMs: number };
 }
 
 export type GatewayConfig = {
@@ -105,6 +142,7 @@ export type GatewayConfig = {
   sales?: SalesSettings;
   report?: ReportSettings;
   hcsLedger?: HcsLedgerSettings;
+  family: FamilySettings;
 };
 
 /** Parses and validates gateway settings; reports every invalid variable at once. */
@@ -146,10 +184,19 @@ export function loadConfig(env: Record<string, string | undefined>): GatewayConf
       dailyBudgetTinybar: BigInt(c.INFERENCE_DAILY_BUDGET_TINYBAR),
     };
   }
+  const accounts: Partial<Record<FamilyAgentId, string>> = {
+    ...(c.AUGUSTO_ACCOUNT_ID ? { augusto: c.AUGUSTO_ACCOUNT_ID } : {}),
+    ...(c.AGENT_ACCOUNT_ID ? { ottavio: c.AGENT_ACCOUNT_ID } : {}),
+    ...(c.LENNY_ACCOUNT_ID ? { lenny: c.LENNY_ACCOUNT_ID } : {}),
+    ...(c.FIORE_ACCOUNT_ID ? { fiore: c.FIORE_ACCOUNT_ID } : {}),
+  };
+  const ledgerApiUrl = c.LEDGER_API_URL?.replace(/\/+$/, "");
   let hcsLedger: HcsLedgerSettings | undefined;
   if (c.HCS_LEDGER_TOPIC_ID) {
+    const publisherAccount = accounts[c.HCS_LEDGER_PUBLISHER];
     const problems = [
-      !c.AGENT_ACCOUNT_ID && "HCS_LEDGER_TOPIC_ID needs AGENT_ACCOUNT_ID (the agent publishes)",
+      !publisherAccount &&
+        `HCS_LEDGER_TOPIC_ID needs the account of its publisher (${c.HCS_LEDGER_PUBLISHER})`,
       !c.LEDGER_API_URL && "HCS_LEDGER_TOPIC_ID needs LEDGER_API_URL (the Go ledger API)",
     ].filter(Boolean);
     if (problems.length) {
@@ -157,11 +204,49 @@ export function loadConfig(env: Record<string, string | undefined>): GatewayConf
     }
     hcsLedger = {
       topicId: c.HCS_LEDGER_TOPIC_ID,
-      agentAccountId: c.AGENT_ACCOUNT_ID ?? "",
-      apiUrl: (c.LEDGER_API_URL ?? "").replace(/\/+$/, ""),
+      publisher: c.HCS_LEDGER_PUBLISHER,
+      agentAccountId: publisherAccount ?? "",
+      accounts: Object.values(accounts),
+      apiUrl: ledgerApiUrl ?? "",
       dailyLimit: c.HCS_LEDGER_DAILY_MESSAGES,
       intervalMs: c.HCS_LEDGER_INTERVAL_SECONDS * 1000,
     };
+  }
+  if (c.FIORE_ACCOUNT_ID && (!c.INFERENCE_URL || !c.INFERENCE_PAY_TO || !ledgerApiUrl)) {
+    throw new Error(
+      "invalid gateway configuration: FIORE_ACCOUNT_ID needs INFERENCE_URL, INFERENCE_PAY_TO and LEDGER_API_URL (Fiore buys a books review)",
+    );
+  }
+  const family: FamilySettings = {
+    accounts,
+    ...(c.OPERATOR_KEY_SHA256 ? { operatorKeySha256: c.OPERATOR_KEY_SHA256 } : {}),
+    ...(c.FAMILY_STATE_FILE ? { stateFile: c.FAMILY_STATE_FILE } : {}),
+    ...(c.COMMISSIONS_FILE ? { commissionsFile: c.COMMISSIONS_FILE } : {}),
+    ...(ledgerApiUrl ? { ledgerApiUrl } : {}),
+    ...(c.FIORE_ACCOUNT_ID
+      ? {
+          procurement: {
+            maxTinybarPerJob: BigInt(c.FIORE_MAX_TINYBAR_PER_JOB),
+            dailyBudgetTinybar: BigInt(c.FIORE_DAILY_BUDGET_TINYBAR),
+          },
+        }
+      : {}),
+    ...(c.AUGUSTO_ACCOUNT_ID
+      ? {
+          treasury: {
+            minTinybar: BigInt(c.TREASURY_MIN_TINYBAR),
+            targetTinybar: BigInt(c.TREASURY_TARGET_TINYBAR),
+            dailyLimitTinybar: BigInt(c.TREASURY_DAILY_LIMIT_TINYBAR),
+            reserveTinybar: BigInt(c.TREASURY_RESERVE_TINYBAR),
+            intervalMs: c.TREASURY_INTERVAL_SECONDS * 1000,
+          },
+        }
+      : {}),
+  };
+  if (family.treasury && family.treasury.targetTinybar <= family.treasury.minTinybar) {
+    throw new Error(
+      "invalid gateway configuration: TREASURY_TARGET_TINYBAR must be above TREASURY_MIN_TINYBAR",
+    );
   }
   const sales: SalesSettings | undefined =
     c.NFT_TOKEN_ID && c.AGENT_ACCOUNT_ID
@@ -185,6 +270,7 @@ export function loadConfig(env: Record<string, string | undefined>): GatewayConf
     ...(c.X402_IDEMPOTENCY_FILE ? { idempotencyFile: c.X402_IDEMPOTENCY_FILE } : {}),
     ...(sales ? { sales } : {}),
     ...(hcsLedger ? { hcsLedger } : {}),
+    family,
     ...(c.AGENT_ACCOUNT_ID
       ? {
           report: {
