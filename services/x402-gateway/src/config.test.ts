@@ -25,6 +25,33 @@ describe("loadConfig", () => {
     ).toBe(8402);
   });
 
+  it("enables the AI summary only with the provider's account and a price below the report's", () => {
+    const base = {
+      X402_PAY_TO_ACCOUNT_ID: "0.0.5005",
+      AGENT_ACCOUNT_ID: "0.0.7001",
+      INFERENCE_URL: "https://api.rhizo.reza.dev/v1/chat/completions",
+    };
+    expect(loadConfig({ X402_PAY_TO_ACCOUNT_ID: "0.0.5005" }).report).toBeUndefined();
+    expect(() => loadConfig(base)).toThrow(/INFERENCE_PAY_TO/);
+    expect(() =>
+      loadConfig({
+        ...base,
+        INFERENCE_PAY_TO: "0.0.11716689",
+        INFERENCE_MAX_TINYBAR_PER_CALL: "10000000",
+      }),
+    ).toThrow(/below REPORT_PRICE_TINYBAR/);
+    expect(() =>
+      loadConfig({ ...base, INFERENCE_PAY_TO: "0.0.11716689", INFERENCE_URL: "http://x.test/v1" }),
+    ).toThrow(/https/);
+    expect(loadConfig({ ...base, INFERENCE_PAY_TO: "0.0.11716689" }).report?.inference).toEqual({
+      url: base.INFERENCE_URL,
+      model: "nvidia/nemotron-3.5-bolt",
+      payTo: "0.0.11716689",
+      maxTinybarPerCall: 8_000_000n,
+      dailyBudgetTinybar: 200_000_000n,
+    });
+  });
+
   it("persists idempotency results only when a file is configured", () => {
     expect(loadConfig({ X402_PAY_TO_ACCOUNT_ID: "0.0.5005" }).idempotencyFile).toBeUndefined();
     expect(

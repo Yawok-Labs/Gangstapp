@@ -20,6 +20,12 @@ kill_timeout = "30s"
   X402_ORDERS_FILE = "/data/orders.jsonl"
   X402_RECEIPTS_FILE = "/data/receipts.jsonl"
   X402_IDEMPOTENCY_FILE = "/data/idempotency.jsonl"
+  # AI summary of paid reports, bought by the agent from Rhizo (ADR 0008).
+  INFERENCE_URL = "https://api.rhizo.reza.dev/v1/chat/completions"
+  INFERENCE_PAY_TO = "0.0.11716689"
+  INFERENCE_MODEL = "nvidia/nemotron-3.5-bolt"
+  INFERENCE_MAX_TINYBAR_PER_CALL = "8000000"
+  INFERENCE_DAILY_BUDGET_TINYBAR = "200000000"
   # AGENT_PRIVATE_KEY is a Fly secret (fly secrets import), never in this file.
 
 [http_service]
