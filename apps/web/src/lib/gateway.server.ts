@@ -44,7 +44,12 @@ export interface ReportSample {
 export function gatewayUrl(
   env: Record<string, string | undefined> = process.env,
 ): string | undefined {
-  const raw = env.NEXT_PUBLIC_GATEWAY_URL?.trim();
+  return publicOrigin(env.NEXT_PUBLIC_GATEWAY_URL);
+}
+
+/** Origin of a public service URL: https only (http allowed for localhost). */
+export function publicOrigin(value: string | undefined): string | undefined {
+  const raw = value?.trim();
   if (!raw) return undefined;
   try {
     const url = new URL(raw);
