@@ -4,10 +4,17 @@ import styles from "@/components/page/Content.module.css";
 import { PageShell } from "@/components/page/PageShell";
 import { format } from "@/i18n";
 import { currentDictionary, pageMetadata } from "@/i18n/server";
-import { AGENT_ACCOUNT, apiUrl, fetchLedger, type LedgerEntry } from "@/lib/ledger.server";
+import {
+  AGENT_ACCOUNT,
+  apiUrl,
+  fetchLedger,
+  HCS_LEDGER_TOPIC,
+  type LedgerEntry,
+} from "@/lib/ledger.server";
 
 const PATH = "/ledger";
 const ACCOUNT_URL = `https://hashscan.io/testnet/account/${AGENT_ACCOUNT}`;
+const TOPIC_URL = `https://hashscan.io/testnet/topic/${HCS_LEDGER_TOPIC}`;
 
 export function generateMetadata(): Promise<Metadata> {
   return pageMetadata(PATH, (t) => ({
@@ -109,6 +116,12 @@ export default async function LedgerPage() {
                 {l.balanceCheck}{" "}
                 <a href={ACCOUNT_URL} target="_blank" rel="noreferrer">
                   {`${l.checkLink} (${AGENT_ACCOUNT})`}
+                </a>
+              </p>
+              <p className={styles.muted}>
+                {l.hcs}{" "}
+                <a href={TOPIC_URL} target="_blank" rel="noreferrer">
+                  {HCS_LEDGER_TOPIC}
                 </a>
               </p>
               <ul className={`${styles.list} ${styles.bullets}`}>

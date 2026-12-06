@@ -228,6 +228,7 @@ export const es: Dictionary = {
         "El hosting lo paga el equipo fuera de la cadena y no está incluido. Los HBAR de testnet no tienen valor real.",
       ],
       api: "JSON original",
+      hcs: "El agente también publica cada transacción de este libro en su propio topic de HCS:",
       apiMissing: "La URL de la API del libro aún no está configurada.",
     },
     reports: {
