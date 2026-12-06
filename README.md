@@ -11,6 +11,7 @@ Built for **ETHGlobal Agentic Markets**. Primary track: **Hedera — Most Profit
 | Agent ledger (JSON)         | https://gangstapp-api.fly.dev/api/v1/agents/0.0.11750901/ledger/summary        |
 | x402 gateway                | https://gangstapp-gateway.fly.dev                                              |
 | Agent account               | [`0.0.11750901` on HashScan](https://hashscan.io/testnet/account/0.0.11750901) |
+| Agent ledger (HCS topic)    | [`0.0.11757512` on HashScan](https://hashscan.io/testnet/topic/0.0.11757512)   |
 | Agent Card collection       | [`0.0.11750923` on HashScan](https://hashscan.io/testnet/token/0.0.11750923)   |
 | Developer docs (for agents) | https://gangstapp.vercel.app/developers                                        |
 
@@ -66,6 +67,7 @@ All amounts are HBAR on testnet. Prices are configurable (`NFT_PRICE_TINYBAR`, `
 
 - **One-off setup costs** (token creation and minting 23 cards, 63.82 ℏ) are reported apart from operating profit. They're sunk costs of opening the shop, not of running it.
 - **Funding** (100 ℏ from the team to open the account) is **capital, never revenue**.
+- **Publishing the ledger on HCS** costs ≈ 0.006 ℏ per transaction (≈ 0.012 ℏ per report sale, which leaves ≈ 0.027 ℏ of margin). It's an operating cost and appears in the ledger.
 - **Hosting** (Fly.io, Vercel and Neon free tiers) is paid by the team off-chain and is not attributed to the agent. The ledger says so.
 
 ### Guardrails on spending ([ADR 0008](docs/decisions/0008-agent-buys-inference.md))
@@ -108,7 +110,11 @@ Two properties make the numbers hard to fake:
 | Public repo with README (setup, architecture, economics) | ✅ This file                                                                                                                                                          |
 | Demo video ≤ 5 min                                       | ⏳ Script: [`docs/hackathon/demo-video.md`](docs/hackathon/demo-video.md)                                                                                             |
 
-**Extra points:** earning from other teams' agents is open (see above). Mainnet, HCS ledger, directory listing and ERC-8004/HCS-14 identity aren't implemented.
+**Extra points:**
+
+- ✅ **Ledger published on HCS:** the agent writes every transaction of its books to topic [`0.0.11757512`](https://hashscan.io/testnet/topic/0.0.11757512). Only its key can write to the topic, and it has no admin key ([ADR 0009](docs/decisions/0009-ledger-on-hcs.md)).
+- ⏳ Earning from other teams' agents: open (see above).
+- Not implemented: mainnet, directory listing and ERC-8004/HCS-14 identity.
 
 ## Architecture
 

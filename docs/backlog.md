@@ -39,7 +39,8 @@ Decisions taken on 2026-12-05 (team):
 - [ ] Ask Shopper (retry test) and Mystery Shopper (audit, HCS record) to buy the report: first external revenue. (Asked on Discord 2026-12-06.)
 - [x] The agent pays for its own input: each paid report buys an AI summary from Rhizo over x402 (ADR 0008). First live purchase 0.0.7162784@1796531785.010837531.
 - [ ] Move NFT sale/report business logic from the gateway into Go once Go has DB + Hedera SDK (ADR 0005 records the temporary exception).
-- [ ] Ledger published on HCS; discovery directory / identity (HCS-14 or ERC-8004) — extras.
+- [x] Ledger published on HCS by the agent: topic `0.0.11757512` (ADR 0009). Needs a gateway deploy to keep publishing new transactions.
+- [ ] Discovery directory / identity (HCS-14 or ERC-8004) — extras.
 - [ ] README: setup, architecture, economic model; demo video ≤ 5 min.
 
 ## Later

@@ -224,6 +224,7 @@ export const en = {
         "Hosting is paid by the team off-chain and is not included. Testnet HBAR has no real value.",
       ],
       api: "Raw JSON",
+      hcs: "The agent also publishes every transaction of this ledger to its own HCS topic:",
       apiMissing: "The ledger API URL is not configured yet.",
     },
     reports: {

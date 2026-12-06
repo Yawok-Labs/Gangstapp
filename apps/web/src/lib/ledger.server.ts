@@ -8,6 +8,8 @@ import { publicOrigin } from "./gateway.server";
  * configured or does not answer, pages say so instead of inventing numbers.
  */
 
+/** HCS topic where the agent publishes its ledger (ADR 0009). */
+export const HCS_LEDGER_TOPIC = "0.0.11757512";
 export const AGENT_ACCOUNT = "0.0.11750901";
 
 export interface LedgerSummary {
