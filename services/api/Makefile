@@ -18,9 +18,16 @@ run: ## Run the API locally (reads env vars, see ../../.env.example)
 build: ## Build the API binary into bin/api
 	CGO_ENABLED=0 go build -trimpath -ldflags "$(LDFLAGS)" -o bin/api ./cmd/api
 
+# Postgres tests run when TEST_DATABASE_URL is set (make db-up starts one).
+TEST_DATABASE_URL ?= postgres://gangstapp:gangstapp@127.0.0.1:5432/gangstapp?sslmode=disable
+
+.PHONY: db-up
+db-up: ## Start the local Postgres (docker compose) used by run and test
+	docker compose -f ../../docker-compose.yml up -d --wait postgres
+
 .PHONY: test
-test: ## Run tests with the race detector and coverage
-	go test -race -count=1 -coverprofile=coverage.out ./...
+test: ## Run tests with the race detector and coverage (needs make db-up for the Postgres tests)
+	TEST_DATABASE_URL="$(TEST_DATABASE_URL)" go test -race -count=1 -coverprofile=coverage.out ./...
 
 .PHONY: cover
 cover: test ## Show per-function coverage
