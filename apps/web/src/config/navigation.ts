@@ -11,6 +11,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { key: "collection", href: "/collection" },
   { key: "racingRoom", href: "/racing" },
   { key: "reports", href: "/reports" },
+  { key: "ledger", href: "/ledger" },
   { key: "developers", href: "/developers" },
 ];
 
