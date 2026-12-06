@@ -20,6 +20,12 @@ pnpm --filter @gangstapp/mobile web        # the same app in a browser
 pnpm --filter @gangstapp/mobile export:web # static web build in apps/mobile/dist
 ```
 
+## Web version (for judges)
+
+The same app is published as a static site, so nobody has to install Expo. `export:web` builds a single-page app into `dist/` (`web.output: "single"` in `app.json`); `vercel.json` rewrites every path to `index.html`, so deep links such as `/agents/fiore` work. In a desktop browser the app is shown in a phone-sized column with a short note for visitors (`src/components/web-frame.tsx`); on phones it is the plain app.
+
+Hosting: a second Vercel project on this repo with **Root Directory `apps/mobile`**. Build settings come from `apps/mobile/vercel.json`; no environment variables are needed (production endpoints are the defaults).
+
 The endpoints default to production: `extra` in `app.json` (API, gateway, web). To override them, set `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_GATEWAY_URL` or `EXPO_PUBLIC_WEB_URL` (https, or `http://localhost`).
 
 ## Quality

@@ -12,6 +12,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 
+import { WebFrame } from "@/components/web-frame";
 import { FamilyDataProvider } from "@/lib/family-data";
 import { FamilyStatusProvider } from "@/lib/family-status";
 import { SessionProvider, useSession } from "@/lib/session";
@@ -69,7 +70,9 @@ export default function RootLayout() {
     <SessionProvider>
       <FamilyDataProvider>
         <FamilyStatusProvider>
-          <Navigator />
+          <WebFrame>
+            <Navigator />
+          </WebFrame>
         </FamilyStatusProvider>
       </FamilyDataProvider>
     </SessionProvider>
