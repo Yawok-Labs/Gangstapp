@@ -22,9 +22,50 @@ export interface AgentCollectionProps {
   agents: readonly AgentCard[];
   total: number;
   locale: Locale;
+  /** Live data from the gateway; undefined when it is unavailable. */
+  live?: { priceHbar: string; sold: ReadonlySet<string> };
 }
 
-export function AgentCollection({ t, pendingLabel, agents, total, locale }: AgentCollectionProps) {
+/** Price chip content: live price, "sold", or an honest dash when the gateway is down. */
+function priceChip(
+  t: Dictionary["collection"],
+  name: string,
+  live: AgentCollectionProps["live"],
+  id: string,
+) {
+  if (!live) {
+    return {
+      "aria-label": format(t.priceUnavailableLabel, { name }),
+      children: <span aria-hidden="true">{t.priceUnavailable}</span>,
+    };
+  }
+  if (live.sold.has(id)) {
+    return {
+      "aria-label": format(t.soldLabel, { name }),
+      "data-sold": true,
+      children: <span aria-hidden="true">{t.sold}</span>,
+    };
+  }
+  const price = live.priceHbar;
+  return {
+    "aria-label": format(t.priceLabel, { name, price }),
+    children: (
+      <>
+        <span aria-hidden="true">{format(t.price, { price })}</span>
+        <PixelArt rows={HBAR_COIN.rows} palette={HBAR_COIN.palette} className={styles.hbar} />
+      </>
+    ),
+  };
+}
+
+export function AgentCollection({
+  t,
+  pendingLabel,
+  agents,
+  total,
+  locale,
+  live,
+}: AgentCollectionProps) {
   const collectionHref = localePath(locale, "/collection");
   return (
     <section
@@ -68,15 +109,8 @@ export function AgentCollection({ t, pendingLabel, agents, total, locale }: Agen
                 href={collectionHref}
                 prefetch={false}
                 className={styles.price}
-                aria-label={`${agent.name}: ${t.priceLabel}`}
-              >
-                <span aria-hidden="true">{t.price}</span>
-                <PixelArt
-                  rows={HBAR_COIN.rows}
-                  palette={HBAR_COIN.palette}
-                  className={styles.hbar}
-                />
-              </Link>
+                {...priceChip(t, agent.name, live, agent.id)}
+              />
             </article>
           </li>
         ))}
