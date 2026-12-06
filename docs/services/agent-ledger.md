@@ -40,6 +40,21 @@ Revenue from an account outside the team that the agent **also paid** for someth
 
 It's computed when reading, so a later purchase from a former customer turns that customer's earlier payments into round trips. Refunds and team withdrawals don't count as purchases. This keeps `external` to revenue we can defend in front of the judges. Example: if Rhizo ever bought a report, that sale would show as a round trip, because the agent pays Rhizo for inference.
 
+## On HCS
+
+The gateway publishes every ledger transaction, as the agent, to topic [`0.0.11757512`](https://hashscan.io/testnet/topic/0.0.11757512) (ADR 0009).
+
+- **Format:** one `gangstapp.ledger/1` message per transaction.
+- **Ordering and gaps:** it uses the topic itself as the cursor, so there are no duplicates after restarts. It skips its own HCS submissions, so publishing can't feed itself.
+- **Read it:** `curl -s "https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11757512/messages?limit=100"` (messages are base64 JSON).
+
+Evidence (2026-12-06):
+
+- `pnpm hcs:topic` created the topic: [`0.0.11750901@1796536123.917321234`](https://hashscan.io/testnet/transaction/0.0.11750901@1796536123.917321234) (setup fee 0.40113118 ℏ).
+- `pnpm hcs:publish` published the 27 transactions recorded so far (sequence numbers 1–27).
+- A second run published 0 messages.
+- After the HCS fees were synced, the ledger balance and the on-chain balance were both 36.64661104 ℏ.
+
 ## On the web
 
 `/ledger` and `/es/ledger` show the profit and loss and the latest movements, each with its HashScan link. The page reads the public API from the server, refreshes every 30 s, and says so plainly when the API is unavailable. Configure it with `NEXT_PUBLIC_API_URL=https://gangstapp-api.fly.dev` (Vercel).
