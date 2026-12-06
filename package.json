@@ -14,7 +14,8 @@
     "typecheck": "pnpm -r --if-present typecheck",
     "test": "pnpm -r --if-present test",
     "build": "pnpm -r --if-present build",
-    "deploy:gateway": "fly deploy . --config services/x402-gateway/fly.toml --dockerfile services/x402-gateway/Dockerfile --ha=false"
+    "deploy:gateway": "fly deploy . --config services/x402-gateway/fly.toml --dockerfile services/x402-gateway/Dockerfile --ha=false",
+    "deploy:api": "cd services/api && fly deploy --ha=false --build-arg VERSION=$(git rev-parse --short HEAD)"
   },
   "devDependencies": {
     "prettier": "3.10.2"
