@@ -26,6 +26,8 @@ The account is validated **before** the 402: an invalid id gets 400, an unknown 
 
 The team's buyer account `0.0.10486953` bought its own report: payment [`0.0.9185802-1796502466-846723957`](https://hashscan.io/testnet/transaction/0.0.9185802-1796502466-846723957). Payment and report were both checked on the Mirror Node. Like the first card sale, this proves the flow; it **isn't track revenue**.
 
+Production, with the AI summary (2026-12-06): the team's buyer paid 0.1 ℏ ([`0.0.9185802@1796532749.632761756`](https://hashscan.io/testnet/transaction/0.0.9185802-1796532749-632761756)), and the agent paid 0.06123675 ℏ to Rhizo for the summary ([`0.0.7162784@1796532753.207891154`](https://hashscan.io/testnet/transaction/0.0.7162784@1796532753.207891154)). This proves the earn-and-spend loop; the revenue is the team's own, so it isn't track revenue.
+
 Cost of producing a report:
 
 - Mirror Node reads are free.
