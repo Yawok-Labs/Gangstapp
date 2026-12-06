@@ -2,7 +2,8 @@ package postgres_test
 
 import (
 	"context"
-	"fmt"
+	"crypto/rand"
+	"encoding/hex"
 	"os"
 	"strings"
 	"testing"
@@ -28,7 +29,13 @@ func testPool(t *testing.T) *pgxpool.Pool {
 	if err != nil {
 		t.Fatal(err)
 	}
-	schema := fmt.Sprintf("test_%d", time.Now().UnixNano())
+	// Random, not time-based: parallel tests asking for the clock at the same
+	// instant got the same name and CREATE SCHEMA failed in CI.
+	suffix := make([]byte, 8)
+	if _, err := rand.Read(suffix); err != nil {
+		t.Fatal(err)
+	}
+	schema := "test_" + hex.EncodeToString(suffix)
 	if _, err := admin.Exec(ctx, "CREATE SCHEMA "+schema); err != nil {
 		t.Fatal(err)
 	}
