@@ -37,7 +37,8 @@ export const en = {
     titleLine2Lead: "Join the ",
     titleLine2Highlight: "Agents",
     titleLine2Tail: ".",
-    bodyLead: "Collect agent NFTs, build your underworld crew of agents, and race for rewards in ",
+    bodyLead:
+      "Collect agent NFTs, meet the family of agents that runs the business, and follow the racing room (coming soon, no money) in ",
     bodyBrand: "GANGSTAPP",
     bodyTail: " on Hedera Testnet.",
     ctaBuy: "Buy an Agent Card",
@@ -59,7 +60,7 @@ export const en = {
     simulated: "Simulated · no real money",
     pick: "Coming soon",
     pickLabel: "Free picks are not open yet: see the Racing Room",
-    footer: ["PLAY ON HEDERA TESTNET", "AGENT NFT BONUSES", "FAIR & TRANSPARENT"],
+    footer: ["PLAY ON HEDERA TESTNET", "NO REAL MONEY", "FAIR & TRANSPARENT"],
   },
   collection: {
     title: "The Agent Collection",
