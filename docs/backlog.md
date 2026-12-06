@@ -49,7 +49,10 @@ Decisions taken on 2026-12-05 (team):
 - [ ] Authenticated web area: My Dashboard, My NFTs, transaction history, profile.
 - [ ] OpenAPI contract (`docs/api/openapi.yaml`) and generated `packages/api-client` (the web validates gateway responses by hand in `apps/web/src/lib/gateway.server.ts` until then).
 - [ ] Review the Spanish copy (ADR 0006) with a native speaker, especially the hero ("Haz tu jugada") and card roles.
-- [ ] Mobile app (Expo) after PoC A (HashPack deep links).
+- [x] Mobile app (Expo SDK 58), the owner's command center (ADR 0010): Home, Agents, agent detail, Market (cards, racing preview, services), Activity, transaction sheet and Profile, all on live data. The web build runs in the browser.
+- [ ] Create the Hedera accounts of Augusto (treasury), Lenny (HCS books) and Fiore (procurement) and give each its job.
+- [ ] Operator endpoints: pause an agent and commission Fiore, protected by the operator key.
+- [ ] HashPack sign-in on mobile (PoC A).
 - [ ] Review the Night Crew roles/descriptions drafted in `packages/collection`.
 - [ ] Design: final fonts, review hero copy ("race for rewards", "HIGHER STAKES") against the simulation positioning.
 - [ ] Racing: PoC B (The Racing API credentials, licence), Racing Room with real data, free simulated predictions. **Last.**

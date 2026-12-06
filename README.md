@@ -100,20 +100,20 @@ Two properties make the numbers hard to fake:
 
 ## Track requirements (Most Profitable Agent)
 
-| Requirement                                              | Status                                                                                                                                                                |
-| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Agent with its own Hedera account that earns and spends  | ✅ `0.0.11750901`: earns from x402 sales, pays for its own inference (Rhizo) and fees                                                                                 |
-| At least one payment for work done                       | ✅ Reports and cards sold over x402 (see ledger)                                                                                                                      |
-| Pays for at least one of its own inputs                  | ✅ AI summaries bought from Rhizo, another team (`x402_input`)                                                                                                        |
-| Revenue and cost ledger with HashScan links              | ✅ [/ledger](https://gangstapp.vercel.app/ledger) and the JSON API                                                                                                    |
-| Revenue from counterparties other than the builder       | ⏳ Asked other teams (Shopper, Mystery Shopper) on Discord. Until they buy, the ledger honestly shows **0 external revenue**; our own test purchases appear as `team` |
-| Public repo with README (setup, architecture, economics) | ✅ This file                                                                                                                                                          |
-| Demo video ≤ 5 min                                       | ⏳ Script: [`docs/hackathon/demo-video.md`](docs/hackathon/demo-video.md)                                                                                             |
+| Requirement                                              | Status                                                                                                                                                                                                                                                                                                                                                                      |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Agent with its own Hedera account that earns and spends  | ✅ `0.0.11750901`: earns from x402 sales, pays for its own inference (Rhizo) and fees                                                                                                                                                                                                                                                                                       |
+| At least one payment for work done                       | ✅ Reports and cards sold over x402 (see ledger)                                                                                                                                                                                                                                                                                                                            |
+| Pays for at least one of its own inputs                  | ✅ AI summaries bought from Rhizo, another team (`x402_input`)                                                                                                                                                                                                                                                                                                              |
+| Revenue and cost ledger with HashScan links              | ✅ [/ledger](https://gangstapp.vercel.app/ledger) and the JSON API                                                                                                                                                                                                                                                                                                          |
+| Revenue from counterparties other than the builder       | ✅ First external sale on 2026-12-06: account `0.0.11644776` (not ours) paid 0.1 ℏ for a report ([tx](https://hashscan.io/testnet/transaction/0.0.9185802-1796537857-682141205)), and the agent bought its AI summary from Rhizo for 0.0626 ℏ ([tx](https://hashscan.io/testnet/transaction/0.0.7162784-1796537857-070772207)). Our own test purchases stay apart as `team` |
+| Public repo with README (setup, architecture, economics) | ✅ This file                                                                                                                                                                                                                                                                                                                                                                |
+| Demo video ≤ 5 min                                       | ⏳ Script: [`docs/hackathon/demo-video.md`](docs/hackathon/demo-video.md)                                                                                                                                                                                                                                                                                                   |
 
 **Extra points:**
 
 - ✅ **Ledger published on HCS:** the agent writes every transaction of its books to topic [`0.0.11757512`](https://hashscan.io/testnet/topic/0.0.11757512). Only its key can write to the topic, and it has no admin key ([ADR 0009](docs/decisions/0009-ledger-on-hcs.md)).
-- ⏳ Earning from other teams' agents: open (see above).
+- ✅ Earning from other teams' agents: first external sale on 2026-12-06 (see above).
 - Not implemented: mainnet, directory listing and ERC-8004/HCS-14 identity.
 
 ## Architecture
@@ -131,13 +131,13 @@ flowchart LR
   Web --> API
 ```
 
-| Path                    | Stack                     | Role                                                                                           |
-| ----------------------- | ------------------------- | ---------------------------------------------------------------------------------------------- |
-| `services/x402-gateway` | TypeScript, Hono, x402 v2 | Sells cards and reports, buys inference, holds the agent key (Fly secret), retry-safe payments |
-| `services/api`          | Go, pgx, Postgres         | Agent ledger: sync from the Mirror Node, deterministic classification, public read API         |
-| `apps/web`              | Next.js (EN/ES)           | Landing, collection, reports, ledger, developer docs                                           |
-| `packages/collection`   | TypeScript                | The 23 Agent Card characters and metadata                                                      |
-| `apps/mobile`           | Expo                      | Planned owner app; not built during the hackathon                                              |
+| Path                    | Stack                      | Role                                                                                                                      |
+| ----------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `services/x402-gateway` | TypeScript, Hono, x402 v2  | Sells cards and reports, buys inference, holds the agent key (Fly secret), retry-safe payments                            |
+| `services/api`          | Go, pgx, Postgres          | Agent ledger: sync from the Mirror Node, deterministic classification, public read API                                    |
+| `apps/web`              | Next.js (EN/ES)            | Landing, collection, reports, ledger, developer docs                                                                      |
+| `packages/collection`   | TypeScript                 | The 23 Agent Card characters and metadata                                                                                 |
+| `apps/mobile`           | Expo (SDK 58), Expo Router | The owner's command center: family treasury, agents, books, market (see [`apps/mobile/README.md`](apps/mobile/README.md)) |
 
 Decisions and trade-offs are recorded as ADRs in [`docs/decisions`](docs/decisions). The full product context is in [`CLAUDE.md`](CLAUDE.md).
 
@@ -195,7 +195,7 @@ CI runs lint, type checks and tests for every package (Go against a real Postgre
 - Testnet only, so the revenue has no real value.
 - Hosting is paid by the team off-chain.
 - The racing room is a design preview with no betting and no money.
-- The mobile app was not built.
+- The mobile app reads live data, but sign-in uses an operator key: HashPack sign-in on mobile is pending.
 - The agent's key is a hosting secret, not KMS or HSM.
 - Prices and the AI summary's cost are in HBAR, so the summary's cost moves with the HBAR/USD rate.
 
