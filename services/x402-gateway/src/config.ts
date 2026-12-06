@@ -30,6 +30,8 @@ const schema = z.object({
   HEDERA_MIRROR_NODE_URL: z.url().default(TESTNET_MIRROR_NODE_URL),
   /** Optional JSONL file where settlement receipts are appended. */
   X402_RECEIPTS_FILE: z.string().trim().min(1).optional(),
+  /** Completed paid requests, replayed on retry; survives restarts. Memory only if unset. */
+  X402_IDEMPOTENCY_FILE: z.string().trim().min(1).optional(),
   /** Agent Card sales: enabled when NFT_TOKEN_ID and AGENT_ACCOUNT_ID are set. */
   NFT_TOKEN_ID: entityId.optional(),
   AGENT_ACCOUNT_ID: entityId.optional(),
@@ -65,6 +67,7 @@ export type GatewayConfig = {
   maxTimeoutSeconds: number;
   mirrorNodeUrl: string;
   receiptsFile?: string;
+  idempotencyFile?: string;
   /** Present only when NFT sales are configured. Holds no secrets. */
   sales?: SalesSettings;
   report?: ReportSettings;
@@ -109,6 +112,7 @@ export function loadConfig(env: Record<string, string | undefined>): GatewayConf
     maxTimeoutSeconds: c.X402_MAX_TIMEOUT_SECONDS,
     mirrorNodeUrl: c.HEDERA_MIRROR_NODE_URL,
     ...(c.X402_RECEIPTS_FILE ? { receiptsFile: c.X402_RECEIPTS_FILE } : {}),
+    ...(c.X402_IDEMPOTENCY_FILE ? { idempotencyFile: c.X402_IDEMPOTENCY_FILE } : {}),
     ...(sales ? { sales } : {}),
     ...(c.AGENT_ACCOUNT_ID
       ? { report: { agentAccountId: c.AGENT_ACCOUNT_ID, priceTinybar: c.REPORT_PRICE_TINYBAR } }

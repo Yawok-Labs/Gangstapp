@@ -9,7 +9,7 @@ The report uses only public Mirror Node data: no licensed data and no inference.
 | GET    | `/api/v1/reports/account-health/sample`        | free             | The report of the agent's own account `0.0.11750901`.             |
 | GET    | `/api/v1/reports/account-health?account=0.0.x` | **0.1 ℏ** (x402) | Paid to the agent's own account. Up to the last 300 transactions. |
 
-The account is validated **before** the 402: an invalid id gets 400, an unknown account 404. If the report can't be built after payment is verified (for example, the Mirror Node is down), the gateway answers 503 and the payment is **not settled**.
+The account is validated **before** the 402: an invalid id gets 400, an unknown account 404. Retries are safe: send an `Idempotency-Key` header or the x402 `payment-identifier` extension (declared in the 402), and a retry by the same payer gets the stored report without a second charge, even after a gateway restart. If the report can't be built after payment is verified (for example, the Mirror Node is down), the gateway answers 503 and the payment is **not settled**.
 
 ## What it contains
 

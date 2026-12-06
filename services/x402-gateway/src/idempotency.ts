@@ -1,5 +1,12 @@
-import type { SettleResponse } from "@x402/core/types";
+import { appendFileSync, existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+
+import type { PaymentPayload, SettleResponse } from "@x402/core/types";
 import type { x402ResourceServer } from "@x402/core/server";
+import {
+  declarePaymentIdentifierExtension,
+  extractPaymentIdentifier,
+  PAYMENT_IDENTIFIER,
+} from "@x402/extensions/payment-identifier";
 
 import type { Logger } from "./logger.js";
 
@@ -20,7 +27,17 @@ import type { Logger } from "./logger.js";
  *
  * Keys are bound to the verified payer: knowing a key is not enough to get
  * paid content without a valid payment from the same account.
+ *
+ * The key comes from the `Idempotency-Key` header or, for clients that follow
+ * the x402 `payment-identifier` extension, from the id inside the signed
+ * payment payload. Every paid route declares that extension in its 402, so a
+ * buyer can see retry safety before paying.
  */
+
+/** x402 `extensions` for every paid route: advertises retry safety (id optional). */
+export const RETRY_SAFE_EXTENSIONS = {
+  [PAYMENT_IDENTIFIER]: declarePaymentIdentifierExtension(false),
+};
 
 export const IDEMPOTENCY_HEADER = "idempotency-key";
 const KEY_PATTERN = /^[A-Za-z0-9._:-]{8,128}$/;
@@ -60,12 +77,12 @@ export interface MemoryStoreOptions {
   now?: () => number;
 }
 
-/** Single-process store for the PoC. State is lost on restart. */
+/** Single-process store. State is lost on restart (see FileIdempotencyStore). */
 export class MemoryIdempotencyStore implements IdempotencyStore {
-  private readonly entries = new Map<string, IdempotencyEntry>();
+  protected readonly entries = new Map<string, IdempotencyEntry>();
   private readonly completedTtlMs: number;
   private readonly inFlightTtlMs: number;
-  private readonly now: () => number;
+  protected readonly now: () => number;
 
   constructor(options: MemoryStoreOptions = {}) {
     this.completedTtlMs = options.completedTtlMs ?? 24 * 60 * 60 * 1000;
@@ -101,6 +118,45 @@ export class MemoryIdempotencyStore implements IdempotencyStore {
   }
 }
 
+/**
+ * Memory store whose completed results survive a restart: each one is appended
+ * to a JSON-lines file (the gateway's volume) and reloaded at startup, dropping
+ * expired lines. In-flight markers stay in memory: a restart mid-settlement
+ * forgets them, which is the same window a crash would leave anyway.
+ */
+export class FileIdempotencyStore extends MemoryIdempotencyStore {
+  constructor(
+    private readonly file: string,
+    options: MemoryStoreOptions = {},
+  ) {
+    super(options);
+    if (!existsSync(file)) return;
+    for (const line of readFileSync(file, "utf8").split("\n")) {
+      if (!line.trim()) continue;
+      try {
+        const { id, entry } = JSON.parse(line) as { id: string; entry: IdempotencyEntry };
+        if (entry.state === "completed" && entry.expiresAt > this.now()) {
+          this.entries.set(id, entry);
+        }
+      } catch {
+        // A torn last line (crash mid-write) is skipped; earlier lines are intact.
+      }
+    }
+    // Compact: rewrite only live entries, atomically.
+    const live = [...this.entries].map(([id, entry]) => JSON.stringify({ id, entry }));
+    writeFileSync(`${file}.tmp`, live.length ? `${live.join("\n")}\n` : "", "utf8");
+    renameSync(`${file}.tmp`, file);
+  }
+
+  override async complete(
+    id: string,
+    entry: Omit<CompletedEntry, "state" | "expiresAt">,
+  ): Promise<void> {
+    await super.complete(id, entry);
+    appendFileSync(this.file, `${JSON.stringify({ id, entry: this.entries.get(id) })}\n`, "utf8");
+  }
+}
+
 interface HttpTransport {
   request?: {
     adapter?: { getHeader(name: string): string | undefined };
@@ -133,9 +189,23 @@ export function requestHeader(
   return transportOf(context)?.request?.adapter?.getHeader(name)?.trim() || undefined;
 }
 
+/** Client key: the Idempotency-Key header, else the x402 payment-identifier id. */
+function clientKey(context: {
+  transportContext?: unknown;
+  paymentPayload?: unknown;
+}): string | undefined {
+  const header = requestHeader(context, IDEMPOTENCY_HEADER);
+  if (header) return header;
+  const payload = context.paymentPayload as PaymentPayload | undefined;
+  return (payload && extractPaymentIdentifier(payload)) || undefined;
+}
+
 /** Store id for the request, or undefined when it carries no idempotency key. */
-export function idempotencyId(context: { transportContext?: unknown }): string | undefined {
-  const key = requestHeader(context, IDEMPOTENCY_HEADER);
+export function idempotencyId(context: {
+  transportContext?: unknown;
+  paymentPayload?: unknown;
+}): string | undefined {
+  const key = clientKey(context);
   if (!key) return undefined;
   const request = transportOf(context)?.request;
   // The concrete path, not the route pattern: x402 passes `routePattern` to

@@ -6,7 +6,8 @@ Hosting decision: web on Vercel, gateway on Fly.io (team, 2026-12-05; Fly.io rep
 
 ## Why one machine, always on
 
-- Reservations, idempotency keys and the holdings cache live in memory (backlog: move them to Postgres in Go). Two machines could reserve the same card twice or charge a retried request twice. Deploy with `--ha=false` (`pnpm deploy:gateway` does) and never `fly scale count` above 1.
+- Reservations, in-flight idempotency keys and the holdings cache live in memory (backlog: move them to Postgres in Go). Two machines could reserve the same card twice or charge a retried request twice. Deploy with `--ha=false` (`pnpm deploy:gateway` does) and never `fly scale count` above 1.
+- Completed paid requests are appended to `/data/idempotency.jsonl` and reloaded at start, so a retry after a restart or a deploy still gets the stored answer without a second charge (24 h window). The key is the `Idempotency-Key` header or the x402 `payment-identifier` id, which every 402 declares.
 - After a payment settles, the card is delivered in the background. `auto_stop_machines = "off"` keeps the machine running even without traffic.
 - Orders are appended to `/data/orders.jsonl` on a volume. After a restart, the gateway resumes any order that was paid but not yet delivered or refunded.
 
@@ -16,7 +17,7 @@ Hosting decision: web on Vercel, gateway on Fly.io (team, 2026-12-05; Fly.io rep
 | ----------------------------------- | ---------------------------------------- |
 | Account ids, token id, prices, URLs | `[env]` in `fly.toml` (public values)    |
 | `AGENT_PRIVATE_KEY`                 | Fly secret only (`fly secrets import`)   |
-| Orders and receipts                 | volume `gateway_data` mounted at `/data` |
+| Orders, receipts, retry replays     | volume `gateway_data` mounted at `/data` |
 
 The container starts as root only to give `/data` to the `node` user, then runs the gateway as `node` (`docker-entrypoint.sh`).
 

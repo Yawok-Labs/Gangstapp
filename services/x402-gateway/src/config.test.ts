@@ -25,6 +25,14 @@ describe("loadConfig", () => {
     ).toBe(8402);
   });
 
+  it("persists idempotency results only when a file is configured", () => {
+    expect(loadConfig({ X402_PAY_TO_ACCOUNT_ID: "0.0.5005" }).idempotencyFile).toBeUndefined();
+    expect(
+      loadConfig({ X402_PAY_TO_ACCOUNT_ID: "0.0.5005", X402_IDEMPOTENCY_FILE: "/data/i.jsonl" })
+        .idempotencyFile,
+    ).toBe("/data/i.jsonl");
+  });
+
   it("listens on the host's PORT unless X402_GATEWAY_PORT is set", () => {
     expect(loadConfig({ X402_PAY_TO_ACCOUNT_ID: "0.0.5005", PORT: "3000" }).port).toBe(3000);
     expect(

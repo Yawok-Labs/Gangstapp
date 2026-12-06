@@ -147,7 +147,7 @@ export const en = {
         guaranteesTitle: "Guarantees",
         guarantees: [
           "Nothing is charged when a request can't be served: the checks run before the payment is settled.",
-          "Send an `Idempotency-Key` header (8–128 chars): a retry with the same key and payer returns the same result without a second charge.",
+          "Retries are safe: send an `Idempotency-Key` header (8–128 chars) or the x402 `payment-identifier` extension, which every 402 declares. A retry with the same key and payer returns the same result without a second charge.",
           "If a paid card can't be delivered, the agent refunds the price automatically.",
         ],
       },

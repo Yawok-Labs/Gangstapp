@@ -19,6 +19,7 @@ kill_timeout = "30s"
   PUBLIC_WEB_ORIGIN = "https://gangstapp.vercel.app"
   X402_ORDERS_FILE = "/data/orders.jsonl"
   X402_RECEIPTS_FILE = "/data/receipts.jsonl"
+  X402_IDEMPOTENCY_FILE = "/data/idempotency.jsonl"
   # AGENT_PRIVATE_KEY is a Fly secret (fly secrets import), never in this file.
 
 [http_service]

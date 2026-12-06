@@ -151,7 +151,7 @@ export const es: Dictionary = {
         guaranteesTitle: "Garantías",
         guarantees: [
           "No se cobra nada si la solicitud no se puede atender: las comprobaciones se hacen antes de liquidar el pago.",
-          "Envía una cabecera `Idempotency-Key` (8–128 caracteres): un reintento con la misma clave y el mismo pagador devuelve el mismo resultado sin un segundo cobro.",
+          "Los reintentos son seguros: envía una cabecera `Idempotency-Key` (8–128 caracteres) o la extensión x402 `payment-identifier`, que todos los 402 declaran. Un reintento con la misma clave y el mismo pagador devuelve el mismo resultado sin un segundo cobro.",
           "Si una carta pagada no se puede entregar, el agente devuelve el precio automáticamente.",
         ],
       },

@@ -3,6 +3,7 @@ import type { Hono } from "hono";
 
 import type { ReportSettings } from "../config.js";
 import { HBAR_ASSET, isEntityId } from "../hedera.js";
+import { RETRY_SAFE_EXTENSIONS } from "../idempotency.js";
 import type { Logger } from "../logger.js";
 
 import { type AccountDataSource, buildAccountReport, hbarString } from "./accountHealth.js";
@@ -49,6 +50,7 @@ export function reportPaymentRoutes(deps: ReportDeps): RoutesConfig {
       description:
         "Gangstapp account health report: HBAR in/out, fees, counterparties, runway and warnings for any Hedera testnet account",
       mimeType: "application/json",
+      extensions: RETRY_SAFE_EXTENSIONS,
     },
   };
 }

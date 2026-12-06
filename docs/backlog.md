@@ -32,7 +32,9 @@ Decisions taken on 2026-12-05 (team):
 - [ ] Deploy the Go API + Postgres (Fly) and show the ledger on the web (public page with HashScan links).
 - [ ] Label ledger revenue with what was sold (card serial, report) from gateway receipts.
 - [ ] Agent pays for an input (inference/data) from another team's x402 service (`poc:pay`).
-- [ ] Persist idempotency and orders in Postgres owned by Go (today: in memory in the gateway; orders optionally in a JSONL file). The gateway must run as a single instance until then.
+- [x] Retry safety visible and durable: every 402 declares the x402 `payment-identifier` extension (accepted as an alternative to `Idempotency-Key`); completed replays persist on the Fly volume.
+- [ ] Persist idempotency and orders in Postgres owned by Go (today: JSONL files on the gateway volume, in-flight keys in memory). The gateway must run as a single instance until then.
+- [ ] Ask Shopper (retry test) and Mystery Shopper (audit, HCS record) to buy the report: first external revenue.
 - [ ] Move NFT sale/report business logic from the gateway into Go once Go has DB + Hedera SDK (ADR 0005 records the temporary exception).
 - [ ] Ledger published on HCS; discovery directory / identity (HCS-14 or ERC-8004) — extras.
 - [ ] README: setup, architecture, economic model; demo video ≤ 5 min.
