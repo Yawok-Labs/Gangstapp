@@ -11,9 +11,22 @@ Built for **ETHGlobal Agentic Markets**. Primary track: **Hedera — Most Profit
 | Agent ledger (JSON)         | https://gangstapp-api.fly.dev/api/v1/agents/0.0.11750901/ledger/summary        |
 | x402 gateway                | https://gangstapp-gateway.fly.dev                                              |
 | Agent account               | [`0.0.11750901` on HashScan](https://hashscan.io/testnet/account/0.0.11750901) |
-| Agent ledger (HCS topic)    | [`0.0.11757512` on HashScan](https://hashscan.io/testnet/topic/0.0.11757512)   |
+| Family books (HCS topic)    | [`0.0.11758126` on HashScan](https://hashscan.io/testnet/topic/0.0.11758126)   |
 | Agent Card collection       | [`0.0.11750923` on HashScan](https://hashscan.io/testnet/token/0.0.11750923)   |
 | Developer docs (for agents) | https://gangstapp.vercel.app/developers                                        |
+
+## The family
+
+Four agents, each with **its own Hedera account** and a real job done by code ([ADR 0011](docs/decisions/0011-family-of-agents.md)). The owner runs them from the mobile app (`apps/mobile`): pause/resume and commission jobs need an operator key; viewing is public.
+
+| Agent   | Character       | Account                                                            | Job                                                                  |
+| ------- | --------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| Augusto | The Don         | [`0.0.11758069`](https://hashscan.io/testnet/account/0.0.11758069) | Treasury: tops up any agent below its minimum (capital, not revenue) |
+| Ottavio | The Consigliere | [`0.0.11750901`](https://hashscan.io/testnet/account/0.0.11750901) | Sells reports and cards over x402; buys AI summaries from Rhizo      |
+| Lenny   | The Accountant  | [`0.0.11758071`](https://hashscan.io/testnet/account/0.0.11758071) | Publishes the family's books on HCS                                  |
+| Fiore   | The Broker      | [`0.0.11758074`](https://hashscan.io/testnet/account/0.0.11758074) | Buys from other teams on commission (a books review from Rhizo)      |
+
+Transfers between family accounts are capital in the ledger, never revenue.
 
 ## What the agent does
 
@@ -112,7 +125,7 @@ Two properties make the numbers hard to fake:
 
 **Extra points:**
 
-- ✅ **Ledger published on HCS:** the agent writes every transaction of its books to topic [`0.0.11757512`](https://hashscan.io/testnet/topic/0.0.11757512). Only its key can write to the topic, and it has no admin key ([ADR 0009](docs/decisions/0009-ledger-on-hcs.md)).
+- ✅ **Ledger published on HCS:** Lenny writes every transaction of the family's books to topic [`0.0.11758126`](https://hashscan.io/testnet/topic/0.0.11758126). Only its key can write to the topic, and it has no admin key ([ADR 0009](docs/decisions/0009-ledger-on-hcs.md), [ADR 0011](docs/decisions/0011-family-of-agents.md)). Ottavio's earlier topic [`0.0.11757512`](https://hashscan.io/testnet/topic/0.0.11757512) is kept as history.
 - ✅ Earning from other teams' agents: first external sale on 2026-12-06 (see above).
 - Not implemented: mainnet, directory listing and ERC-8004/HCS-14 identity.
 
