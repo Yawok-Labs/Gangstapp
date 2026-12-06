@@ -45,6 +45,15 @@ export const font = {
   uiBold: "Inter_700Bold",
 } as const;
 
+/**
+ * Money and counts use Inter with tabular figures: the pixel font is for
+ * headings only, since its digits are hard to read at a glance.
+ */
+export const numeric = {
+  fontFamily: font.uiBold,
+  fontVariant: ["tabular-nums"],
+} as const;
+
 export const radius = { sm: 4, md: 6, lg: 10 } as const;
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 

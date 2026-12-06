@@ -5,7 +5,7 @@ import { entryTag, type FamilyEntry, isOutflow } from "@/lib/books";
 import { agentById } from "@/lib/family";
 import { CATEGORY, TAG, utc } from "@/lib/labels";
 import { formatHbar, toTinybar } from "@/lib/money";
-import { color, font, space, touch } from "@/theme/tokens";
+import { color, font, numeric, space, touch } from "@/theme/tokens";
 
 import { Chip, Portrait } from "./ui";
 
@@ -74,5 +74,5 @@ const styles = StyleSheet.create({
   what: { fontFamily: font.uiSemi, color: color.text, fontSize: 14 },
   meta: { flexDirection: "row", alignItems: "center", gap: space.sm },
   when: { fontFamily: font.ui, color: color.textMuted, fontSize: 11 },
-  amount: { fontFamily: font.uiBold, fontSize: 14 },
+  amount: { ...numeric, fontSize: 14 },
 });

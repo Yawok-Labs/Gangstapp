@@ -14,7 +14,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { color, font, radius, space, touch } from "@/theme/tokens";
+import { color, font, numeric, radius, space, touch } from "@/theme/tokens";
 
 /* ---------- Background: the landing's night sky, static (ADR 0004) ---------- */
 
@@ -443,7 +443,7 @@ export const styles = StyleSheet.create({
     letterSpacing: 1,
     textTransform: "uppercase",
   },
-  statValue: { fontFamily: font.uiBold, color: color.text, fontSize: 20 },
+  statValue: { ...numeric, color: color.text, fontSize: 20 },
   chip: {
     borderWidth: 1.5,
     borderRadius: radius.sm,
