@@ -40,6 +40,10 @@ Revenue from an account outside the team that the agent **also paid** for someth
 
 It's computed when reading, so a later purchase from a former customer turns that customer's earlier payments into round trips. Refunds and team withdrawals don't count as purchases. This keeps `external` to revenue we can defend in front of the judges. Example: if Rhizo ever bought a report, that sale would show as a round trip, because the agent pays Rhizo for inference.
 
+## On the web
+
+`/ledger` and `/es/ledger` show the profit and loss and the latest movements, each with its HashScan link. The page reads the public API from the server, refreshes every 30 s, and says so plainly when the API is unavailable. Configure it with `NEXT_PUBLIC_API_URL=https://gangstapp-api.fly.dev` (Vercel).
+
 ## Check it against the chain
 
 `ledgerBalance` in the summary must equal the account's balance on [HashScan](https://hashscan.io/testnet/account/0.0.11750901).
