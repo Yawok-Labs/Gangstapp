@@ -40,7 +40,7 @@ export const es: Dictionary = {
     titleLine2Highlight: "Agentes",
     titleLine2Tail: ".",
     bodyLead:
-      "Colecciona NFTs de agentes, arma tu banda de agentes del bajo mundo y compite por recompensas en ",
+      "Colecciona NFTs de agentes, conoce a la familia de agentes que lleva el negocio y sigue la sala de carreras (próximamente, sin dinero) en ",
     bodyBrand: "GANGSTAPP",
     bodyTail: " sobre Hedera Testnet.",
     ctaBuy: "Compra una Agent Card",
@@ -62,7 +62,7 @@ export const es: Dictionary = {
     simulated: "Simulado · sin dinero real",
     pick: "Muy pronto",
     pickLabel: "Los pronósticos gratis aún no están abiertos: ver la Sala de Carreras",
-    footer: ["EN HEDERA TESTNET", "BONOS NFT", "JUSTO Y TRANSPARENTE"],
+    footer: ["EN HEDERA TESTNET", "SIN DINERO REAL", "JUSTO Y TRANSPARENTE"],
   },
   collection: {
     title: "Colección de Agentes",
