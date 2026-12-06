@@ -187,6 +187,52 @@ func TestLedgerStore(t *testing.T) {
 	}
 }
 
+func TestLedgerStoreMarksRoundTrips(t *testing.T) {
+	t.Parallel()
+	pool := testPool(t)
+	ctx := context.Background()
+	if _, err := postgres.Migrate(ctx, pool); err != nil {
+		t.Fatal(err)
+	}
+	store := postgres.NewLedgerStore(pool)
+
+	from := func(e ledger.Entry, account string) ledger.Entry { e.Counterparty = account; return e }
+	swapper, customer := "0.0.777", "0.0.888"
+	entries := []ledger.Entry{
+		from(entry("1796600000.000000000", ledger.LegFlow, ledger.KindRevenue, ledger.CategoryX402Payment, 100_000_000, true), swapper),
+		from(entry("1796600001.000000000", ledger.LegFlow, ledger.KindRevenue, ledger.CategoryX402Payment, 50_000_000, true), customer),
+		// The agent later buys from the swapper: its earlier payment becomes a round trip.
+		from(entry("1796600002.000000000", ledger.LegFlow, ledger.KindExpense, ledger.CategoryX402Input, 6_000_000, false), swapper),
+		// A refund to the customer is not a purchase: its revenue stays external.
+		from(entry("1796600003.000000000", ledger.LegFlow, ledger.KindRefund, ledger.CategoryBuyerRefund, 1, false), customer),
+	}
+	if err := store.Append(ctx, hedera.Testnet, agent, entries, "1796600003.000000000"); err != nil {
+		t.Fatal(err)
+	}
+
+	aggs, err := store.Aggregates(ctx, hedera.Testnet, agent)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := ledger.BuildSummary(agent, hedera.Testnet, aggs, nil)
+	if s.Revenue != 150_000_000 || s.RevenueExternal != 50_000_000 || s.RevenueRoundTrip != 100_000_000 ||
+		s.SalesExternal != 1 || s.SalesRoundTrip != 1 {
+		t.Fatalf("summary = %+v", s)
+	}
+
+	all, err := store.Entries(ctx, hedera.Testnet, agent, ledger.Query{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	flags := map[string]bool{}
+	for _, e := range all {
+		flags[e.Counterparty+"/"+string(e.Kind)] = e.RoundTrip
+	}
+	if !flags[swapper+"/revenue"] || flags[customer+"/revenue"] || flags[swapper+"/expense"] {
+		t.Fatalf("round trip flags = %v", flags)
+	}
+}
+
 func TestLedgerStoreRejectsForeignEntriesAndBadInput(t *testing.T) {
 	t.Parallel()
 	pool := testPool(t)

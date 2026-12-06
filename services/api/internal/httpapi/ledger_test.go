@@ -103,6 +103,20 @@ func TestLedgerEntries(t *testing.T) {
 	}
 }
 
+func TestLedgerEntriesRoundTripIsNotEligible(t *testing.T) {
+	t.Parallel()
+	e := sampleEntries()[0]
+	e.CounterpartyIsTeam, e.Counterparty, e.EligibleRevenue, e.RoundTrip = false, "0.0.777", true, true
+	rec := get(t, ledgerRouter(&fakeLedger{entries: []ledger.Entry{e}}), "/api/v1/agents/"+ledgerAgent+"/ledger")
+	var page httpapi.LedgerPageResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &page); err != nil {
+		t.Fatal(err)
+	}
+	if got := page.Entries[0]; !got.RoundTrip || got.EligibleRevenue {
+		t.Errorf("round-trip entry = %+v", got)
+	}
+}
+
 func TestLedgerEntriesLastPageAndCursor(t *testing.T) {
 	t.Parallel()
 	fake := &fakeLedger{entries: sampleEntries()}
