@@ -18,8 +18,6 @@ const props = {
   navLabel: "Main",
   network: "TESTNET",
   networkLabel: "Connected network: Hedera Testnet",
-  connectWallet: "Connect Wallet",
-  connectWalletSoon: "Wallet login is coming soon",
   openMenu: "Open menu",
   closeMenu: "Close menu",
 };
@@ -68,15 +66,13 @@ describe("NavMenu", () => {
     expect(screen.getByText("Connected network: Hedera Testnet")).toBeInTheDocument();
   });
 
-  it("marks the current page and explains the disabled wallet button", () => {
+  it("marks the current page and shows no wallet button until wallet login exists", () => {
     render(<NavMenu {...props} />);
     expect(screen.getByRole("link", { name: "Racing Room" })).toHaveAttribute(
       "aria-current",
       "page",
     );
     expect(screen.getByRole("link", { name: "Collection" })).not.toHaveAttribute("aria-current");
-    const wallet = screen.getByRole("button", { name: "Connect Wallet" });
-    expect(wallet).toBeDisabled();
-    expect(wallet).toHaveAccessibleDescription("Wallet login is coming soon");
+    expect(screen.queryByRole("button", { name: /wallet/i })).not.toBeInTheDocument();
   });
 });

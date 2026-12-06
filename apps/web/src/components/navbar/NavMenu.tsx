@@ -3,8 +3,6 @@
 import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 
-import { Button } from "@/components/ui/Button";
-
 import styles from "./Navbar.module.css";
 
 export interface NavMenuLink {
@@ -31,15 +29,12 @@ export interface NavMenuProps {
   navLabel: string;
   network: string;
   networkLabel: string;
-  connectWallet: string;
-  /** Explains why the wallet button is disabled. */
-  connectWalletSoon: string;
   openMenu: string;
   closeMenu: string;
 }
 
 /**
- * Navigation links and wallet actions. Inline on desktop; behind a hamburger
+ * Navigation links, language switch and network badge. Inline on desktop; behind a hamburger
  * toggle on small screens (the toggle is hidden by CSS on desktop).
  */
 export function NavMenu({
@@ -48,8 +43,6 @@ export function NavMenu({
   navLabel,
   network,
   networkLabel,
-  connectWallet,
-  connectWalletSoon,
   openMenu,
   closeMenu,
 }: NavMenuProps) {
@@ -114,19 +107,7 @@ export function NavMenu({
             <span className="sr-only">{networkLabel}</span>
             <span aria-hidden="true">{network}</span>
           </span>
-          {/* Wallet login (CLAUDE.md §8) is not built yet: say so instead of a dead button. */}
-          <Button
-            variant="primary"
-            className={styles.connect}
-            disabled
-            title={connectWalletSoon}
-            aria-describedby={`${panelId}-wallet-soon`}
-          >
-            {connectWallet}
-          </Button>
-          <span id={`${panelId}-wallet-soon`} className="sr-only">
-            {connectWalletSoon}
-          </span>
+          {/* Wallet login (CLAUDE.md §8) is not built yet: no button until it works. */}
         </div>
       </div>
     </>

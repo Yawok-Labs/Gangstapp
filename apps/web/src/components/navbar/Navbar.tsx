@@ -63,8 +63,6 @@ export function Navbar({ t, active, activeIsCurrentPage = true, path = "/" }: Na
           navLabel={t.nav.label}
           network={t.nav.network}
           networkLabel={t.nav.networkLabel}
-          connectWallet={t.nav.connectWallet}
-          connectWalletSoon={t.nav.connectWalletSoon}
           openMenu={t.nav.openMenu}
           closeMenu={t.nav.closeMenu}
         />
