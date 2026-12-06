@@ -14,6 +14,7 @@ import {
   isValidIdempotencyKey,
   registerIdempotency,
   requestHeader,
+  RETRY_SAFE_EXTENSIONS,
 } from "./idempotency.js";
 import type { Logger } from "./logger.js";
 import { buildReceipt, type ReceiptSink } from "./receipts.js";
@@ -132,6 +133,7 @@ export async function createGateway(deps: GatewayDeps): Promise<Hono> {
       ],
       description: "Gangstapp PoC sample report (testnet, illustrative content)",
       mimeType: "application/json",
+      extensions: RETRY_SAFE_EXTENSIONS,
     },
     ...(sales ? salesPaymentRoutes(sales) : {}),
     ...(report ? reportPaymentRoutes(report) : {}),

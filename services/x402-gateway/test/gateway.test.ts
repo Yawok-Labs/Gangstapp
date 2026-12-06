@@ -4,6 +4,10 @@ import { x402Client } from "@x402/core/client";
 import { decodePaymentRequiredHeader, decodePaymentResponseHeader } from "@x402/core/http";
 import { wrapFetchWithPayment } from "@x402/fetch";
 import { createClientHederaSigner, PrivateKey } from "@x402/hedera";
+import {
+  appendPaymentIdentifierToExtensions,
+  PAYMENT_IDENTIFIER,
+} from "@x402/extensions/payment-identifier";
 import { ExactHederaScheme } from "@x402/hedera/exact/client";
 import { beforeEach, describe, expect, it } from "vitest";
 
@@ -20,7 +24,8 @@ const PRICE = "1000000";
 
 type Gateway = Awaited<ReturnType<typeof createGateway>>;
 
-function payingFetch(app: Gateway, accountId: string) {
+/** `paymentId`: send it inside the payment (x402 payment-identifier), as spec clients do. */
+function payingFetch(app: Gateway, accountId: string, paymentId?: string) {
   const signer = createClientHederaSigner(accountId, PrivateKey.generateECDSA(), {
     network: "hedera:testnet",
   });
@@ -29,6 +34,16 @@ function payingFetch(app: Gateway, accountId: string) {
     .setSpendControls({
       allowedAssets: [{ network: "hedera:testnet", asset: "0.0.0", maxAmountPerPayment: PRICE }],
     });
+  if (paymentId) {
+    client.registerExtension({
+      key: PAYMENT_IDENTIFIER,
+      enrichPaymentPayload: async (payload) => {
+        const extensions = { ...payload.extensions };
+        appendPaymentIdentifierToExtensions(extensions, paymentId);
+        return { ...payload, extensions };
+      },
+    });
+  }
   const viaApp = ((input: Request | string | URL, init?: RequestInit) =>
     app.request(input instanceof Request ? input : input.toString(), init)) as typeof fetch;
   return wrapFetchWithPayment(viaApp, client);
@@ -73,6 +88,30 @@ describe("x402 gateway", () => {
       amount: PRICE,
     });
     expect(facilitator.settlements).toHaveLength(0);
+    // Retry safety is visible before paying (x402 payment-identifier extension).
+    expect(required.extensions?.[PAYMENT_IDENTIFIER]).toMatchObject({ info: { required: false } });
+  });
+
+  it("does not charge twice when a retry carries the same payment-identifier", async () => {
+    const paymentId = `pay_${randomUUID().replaceAll("-", "")}`;
+    const first = await payingFetch(
+      app,
+      "0.0.1111",
+      paymentId,
+    )(`http://gateway${PAID_REPORT_PATH}`);
+    expect(first.status).toBe(200);
+    const firstBody = await first.json();
+
+    // A new client signs a fresh payment, but with the same identifier.
+    const retry = await payingFetch(
+      app,
+      "0.0.1111",
+      paymentId,
+    )(`http://gateway${PAID_REPORT_PATH}`);
+    expect(retry.status).toBe(200);
+    expect(await retry.json()).toEqual(firstBody);
+    expect(facilitator.settlements).toHaveLength(1);
+    expect(receipts).toHaveLength(1);
   });
 
   it("settles a payment, returns the resource and records a receipt", async () => {

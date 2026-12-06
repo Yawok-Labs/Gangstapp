@@ -11,6 +11,7 @@ import {
   idempotencyId,
   requestHeader,
   requestRoute,
+  RETRY_SAFE_EXTENSIONS,
 } from "../idempotency.js";
 import type { Logger } from "../logger.js";
 
@@ -104,6 +105,7 @@ export function salesPaymentRoutes(deps: SalesDeps): RoutesConfig {
       ],
       description: `${COLLECTION.name}: buy one 1-of-1 card (Hedera testnet NFT ${config.tokenId})`,
       mimeType: "application/json",
+      extensions: RETRY_SAFE_EXTENSIONS,
     },
   };
 }
@@ -260,9 +262,11 @@ export function mountSalesRoutes(app: Hono, deps: SalesDeps): void {
 
   // Before the payment middleware: never ask for money for a card that cannot be sold.
   app.use(PURCHASE_ROUTE, async (c, next) => {
-    // A retry with an Idempotency-Key may be a replay of a completed purchase:
-    // let the payment flow answer it (a non-replay is still refused before settlement).
-    if (c.req.method !== "POST" || c.req.header("idempotency-key")) return next();
+    // A paid request may be a replay of a completed purchase (Idempotency-Key or
+    // the payment-identifier inside the payment): let the payment flow answer it.
+    // A non-replay is still refused by the reservation check, before settlement.
+    const paid = c.req.header("payment-signature") ?? c.req.header("x-payment");
+    if (c.req.method !== "POST" || c.req.header("idempotency-key") || paid) return next();
     const serial = parseSerial(c.req.param("serial"));
     try {
       const card = serial === undefined ? undefined : await inventory.card(serial);
