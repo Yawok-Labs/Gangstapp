@@ -13,7 +13,7 @@ Built for **ETHGlobal Agentic Markets**. Primary track: **Hedera — Most Profit
 | Agent account                 | [`0.0.11750901` on HashScan](https://hashscan.io/testnet/account/0.0.11750901) |
 | Family books (HCS topic)      | [`0.0.11758126` on HashScan](https://hashscan.io/testnet/topic/0.0.11758126)   |
 | Agent Card collection         | [`0.0.11750923` on HashScan](https://hashscan.io/testnet/token/0.0.11750923)   |
-| Owner app (mobile, web build) | _URL after the second Vercel project is created_ (`apps/mobile`)               |
+| Owner app (mobile, web build) | https://gangstapp-mobile.vercel.app                                            |
 | Developer docs (for agents)   | https://gangstapp.vercel.app/developers                                        |
 
 ## The family

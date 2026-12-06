@@ -6,14 +6,14 @@ Story: four agents, each with its own Hedera account (ADR 0011). **Ottavio** ear
 
 ## Before recording
 
-- [ ] The app's web version is deployed (second Vercel project, see `apps/mobile/README.md`). Write its URL here: `APP_URL = …`
+- [ ] The app's web version is deployed (second Vercel project, see `apps/mobile/README.md`). It is live at https://gangstapp-mobile.vercel.app
 - [ ] Operator key pasted in the app's **Profile** tab (Unlocked), in the browser you record with. Never show the key on screen.
 - [ ] Ottavio's balance on HashScan matches `ledgerBalance` on https://gangstapp.vercel.app/ledger.
 - [ ] The buyer account for the live purchase has at least 0.2 ℏ. If it is the team buyer, say so: the ledger shows it as `team`, not as track revenue.
 - [ ] Ask the external buyer (`0.0.11644776`, first outside sale) whether you may name their team on screen. If not, call them "another team".
 - [ ] Browser tabs, in order:
   1. https://gangstapp.vercel.app
-  2. `APP_URL` (desktop: the app in its phone frame)
+  2. https://gangstapp-mobile.vercel.app (desktop: the app in its phone frame)
   3. a terminal (large font, `.env` never on screen)
   4. https://gangstapp.vercel.app/ledger
   5. https://hashscan.io/testnet/topic/0.0.11758126 (family books on HCS)
