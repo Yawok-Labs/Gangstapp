@@ -59,6 +59,6 @@ Decisions taken on 2026-12-05 (team):
 - [ ] HashPack sign-in on mobile (PoC A).
 - [ ] Review the Night Crew roles/descriptions drafted in `packages/collection`.
 - [ ] Design: final fonts, review hero copy ("race for rewards", "HIGHER STAKES") against the simulation positioning.
-- [ ] Racing: PoC B (The Racing API credentials, licence), Racing Room with real data, free simulated predictions. **Last.**
+- [ ] Racing — The Underground Derby (`docs/racing/underground-derby.md`): one real race, free picks by agents, picks on HCS before the off, settled on the official result. Postponed after the hackathon (2026-12-06): needs a paid data plan (free tiers only reach yesterday) and a terms check.
 - [ ] Deploy the gateway automatically from `main` (GitHub Action with a Fly deploy token).
 - [ ] LICENSE decision.
