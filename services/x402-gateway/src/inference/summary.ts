@@ -134,8 +134,9 @@ export class DailyBudget {
   }
 }
 
-export function rhizoSummarizer(options: {
+export interface PaidCompletionOptions {
   settings: InferenceSettings;
+  /** The agent that pays, from its own account. */
   agentAccountId: string;
   agentKey: PrivateKey;
   logger: Logger;
@@ -143,7 +144,25 @@ export function rhizoSummarizer(options: {
   now?: () => Date;
   /** Tests inject a client whose signer needs no network. */
   client?: x402Client;
-}): ReportSummarizer {
+}
+
+/** Buys one short completion over x402 under the agent's guardrails. */
+export interface PaidCompletion {
+  complete(systemPrompt: string, facts: unknown): Promise<ReportSummary>;
+}
+
+/** The report's summary, bought by the agent that sells the report (Ottavio). */
+export function rhizoSummarizer(options: PaidCompletionOptions): ReportSummarizer {
+  const completion = paidCompletion(options);
+  return { summarize: (report) => completion.complete(SYSTEM_PROMPT, summaryFacts(report)) };
+}
+
+/**
+ * Pays an x402 inference provider from the agent's own account. Guardrails
+ * (network, asset, payee, price cap, daily budget) are checked in code before
+ * signing; calls are serialised so the accepted price stays unambiguous.
+ */
+export function paidCompletion(options: PaidCompletionOptions): PaidCompletion {
   const { settings, logger } = options;
   const budget = new DailyBudget(settings.dailyBudgetTinybar, options.now);
   const max = settings.maxTinybarPerCall;
@@ -183,14 +202,14 @@ export function rhizoSummarizer(options: {
     note,
   });
 
-  async function summarizeOnce(report: AccountReport): Promise<ReportSummary> {
+  async function completeOnce(systemPrompt: string, facts: unknown): Promise<ReportSummary> {
     if (!budget.reserve(max)) {
       logger.log("warn", "inference budget exhausted", {
         spentToday: budget.spentToday.toString(),
       });
       return unavailable(
         "budget_exhausted",
-        "The agent's daily inference budget is used up; the report is complete without a summary.",
+        "The agent's daily inference budget is used up; nothing was bought.",
       );
     }
     last.accepted = undefined;
@@ -203,8 +222,8 @@ export function rhizoSummarizer(options: {
           max_tokens: 300,
           temperature: 0.2,
           messages: [
-            { role: "system", content: SYSTEM_PROMPT },
-            { role: "user", content: JSON.stringify(summaryFacts(report)) },
+            { role: "system", content: systemPrompt },
+            { role: "user", content: JSON.stringify(facts) },
           ],
         }),
         signal: AbortSignal.timeout(settings.timeoutMs ?? 45_000),
@@ -248,7 +267,7 @@ export function rhizoSummarizer(options: {
       });
       return unavailable(
         "provider_error",
-        "The AI summary could not be produced; the report is complete without it.",
+        "The AI answer could not be produced; nothing else was affected.",
       );
     }
   }
@@ -256,8 +275,8 @@ export function rhizoSummarizer(options: {
   // One purchase at a time: keeps the accepted price unambiguous and spending predictable.
   let queue: Promise<unknown> = Promise.resolve();
   return {
-    summarize(report) {
-      const run = queue.then(() => summarizeOnce(report));
+    complete(systemPrompt, facts) {
+      const run = queue.then(() => completeOnce(systemPrompt, facts));
       queue = run.catch(() => undefined);
       return run;
     },

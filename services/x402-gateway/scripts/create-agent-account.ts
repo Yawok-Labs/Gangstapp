@@ -18,7 +18,7 @@ import { AccountCreateTransaction, AccountId, Client, Hbar, PrivateKey } from "@
 
 import { hashscanTransactionUrl } from "../src/hedera.js";
 
-import { parsePrivateKey, requireEnv } from "./lib.js";
+import { parsePrivateKey, requireEnv, setEnv } from "./lib.js";
 
 const ENV_FILE = path.resolve(import.meta.dirname, "../../../.env");
 
@@ -26,15 +26,6 @@ const { values } = parseArgs({ options: { "initial-hbar": { type: "string", defa
 const initialHbar = Number(values["initial-hbar"]);
 if (!Number.isFinite(initialHbar) || initialHbar <= 0 || initialHbar > 500)
   throw new Error("--initial-hbar must be between 0 and 500");
-
-/** Sets KEY=value in .env text, replacing the existing line or appending one. */
-export function setEnv(text: string, key: string, value: string): string {
-  const line = `${key}=${value}`;
-  const pattern = new RegExp(`^${key}=.*$`, "m");
-  return pattern.test(text)
-    ? text.replace(pattern, line)
-    : `${text.replace(/\n*$/, "\n")}${line}\n`;
-}
 
 const buyerId = requireEnv("X402_BUYER_ACCOUNT_ID");
 const currentAgent = process.env.AGENT_ACCOUNT_ID?.trim();
