@@ -105,10 +105,10 @@ func (s *LedgerStore) Entries(ctx context.Context, network, agent string, q ledg
 		// whole transaction at that timestamp is excluded.
 		beforeNs, beforeLeg = ns, leg
 	}
-	rows, err := s.pool.Query(ctx, `
+	rows, err := s.pool.Query(ctx, paidCounterparties+`
 		SELECT network, agent_account, transaction_id, consensus_timestamp, consensus_at, leg, kind,
 		       category, asset, amount_tinybar, counterparty, counterparty_is_team, eligible_revenue,
-		       tx_name, tx_result, memo
+		       tx_name, tx_result, memo, `+roundTrip+`
 		FROM ledger_entries
 		WHERE network = $1 AND agent_account = $2 AND (consensus_ns, leg) < ($3, $4)
 		ORDER BY consensus_ns DESC, leg DESC
@@ -121,7 +121,7 @@ func (s *LedgerStore) Entries(ctx context.Context, network, agent string, q ledg
 		var leg, kind, category string
 		err := row.Scan(&e.Network, &e.Agent, &e.TransactionID, &e.ConsensusTimestamp, &e.ConsensusAt, &leg, &kind,
 			&category, &e.Asset, &e.Amount, &e.Counterparty, &e.CounterpartyIsTeam, &e.EligibleRevenue,
-			&e.TxName, &e.TxResult, &e.Memo)
+			&e.TxName, &e.TxResult, &e.Memo, &e.RoundTrip)
 		e.Leg, e.Kind, e.Category = ledger.Leg(leg), ledger.Kind(kind), ledger.Category(category)
 		e.ConsensusAt = e.ConsensusAt.UTC()
 		return e, err
@@ -132,21 +132,34 @@ func (s *LedgerStore) Entries(ctx context.Context, network, agent string, q ledg
 	return entries, nil
 }
 
-// Aggregates sums entries per kind, category and eligibility.
+// paidCounterparties lists the accounts the agent paid for something (expense
+// transfers; refunds and team withdrawals don't count). Uses $1 network, $2 agent.
+const paidCounterparties = `
+		WITH paid AS (
+			SELECT DISTINCT counterparty FROM ledger_entries
+			WHERE network = $1 AND agent_account = $2 AND leg = 'flow' AND kind = 'expense'
+			  AND counterparty <> ''
+		)`
+
+// roundTrip: eligible revenue from an account the agent also paid.
+const roundTrip = `(kind = 'revenue' AND eligible_revenue AND counterparty IN (SELECT counterparty FROM paid))`
+
+// Aggregates sums entries per kind, category, eligibility and round trip.
 func (s *LedgerStore) Aggregates(ctx context.Context, network, agent string) ([]ledger.Aggregate, error) {
-	rows, err := s.pool.Query(ctx, `
-		SELECT kind, category, eligible_revenue, sum(amount_tinybar)::bigint, count(*)
+	rows, err := s.pool.Query(ctx, paidCounterparties+`
+		SELECT kind, category, eligible_revenue, `+roundTrip+` AS round_trip,
+		       sum(amount_tinybar)::bigint, count(*)
 		FROM ledger_entries
 		WHERE network = $1 AND agent_account = $2
-		GROUP BY kind, category, eligible_revenue
-		ORDER BY kind, category, eligible_revenue`, network, agent)
+		GROUP BY kind, category, eligible_revenue, round_trip
+		ORDER BY kind, category, eligible_revenue, round_trip`, network, agent)
 	if err != nil {
 		return nil, fmt.Errorf("ledger aggregates: %w", err)
 	}
 	aggs, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (ledger.Aggregate, error) {
 		var a ledger.Aggregate
 		var kind, category string
-		err := row.Scan(&kind, &category, &a.EligibleRevenue, &a.Amount, &a.Count)
+		err := row.Scan(&kind, &category, &a.EligibleRevenue, &a.RoundTrip, &a.Amount, &a.Count)
 		a.Kind, a.Category = ledger.Kind(kind), ledger.Category(category)
 		return a, err
 	})

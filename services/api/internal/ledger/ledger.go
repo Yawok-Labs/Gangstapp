@@ -72,9 +72,12 @@ type Entry struct {
 	CounterpartyIsTeam bool
 	// EligibleRevenue: revenue paid by an account outside the team.
 	EligibleRevenue bool
-	TxName          string
-	TxResult        string
-	Memo            string
+	// RoundTrip is derived when reading: eligible revenue from an account the
+	// agent also paid. It is not stored, because a later payment can change it.
+	RoundTrip bool
+	TxName    string
+	TxResult  string
+	Memo      string
 }
 
 // Policy tells Classify which accounts are whose.

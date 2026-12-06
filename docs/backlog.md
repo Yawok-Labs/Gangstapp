@@ -29,7 +29,9 @@ Decisions taken on 2026-12-05 (team):
 ## Next — track requirements (Hedera "Most Profitable Agent")
 
 - [x] Ledger of income and costs per agent (Go + Postgres), built from the agent's on-chain transactions; separates funding, revenue (external vs team), refunds, setup and operating costs; reconciles with the on-chain balance (ADR 0007, docs/services/agent-ledger.md).
-- [ ] Deploy the Go API + Postgres (Fly) and show the ledger on the web (public page with HashScan links).
+- [x] Round trips: revenue from accounts the agent also paid is reported apart from external revenue.
+- [ ] Deploy the Go API + Postgres (Fly + Neon, docs/services/api-deploy.md).
+- [ ] Show the ledger on the web (public page with HashScan links).
 - [ ] Label ledger revenue with what was sold (card serial, report) from gateway receipts.
 - [ ] Agent pays for an input (inference/data) from another team's x402 service (`poc:pay`).
 - [x] Retry safety visible and durable: every 402 declares the x402 `payment-identifier` extension (accepted as an alternative to `Idempotency-Key`); completed replays persist on the Fly volume.

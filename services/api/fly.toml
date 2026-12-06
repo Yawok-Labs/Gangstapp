@@ -1,0 +1,42 @@
+# Fly.io app for the Go API (testnet): serves the agent ledger. Deploy from the repo root:
+#   pnpm deploy:api
+# Guide: docs/services/api-deploy.md
+
+app = "gangstapp-api"
+primary_region = "iad"
+kill_signal = "SIGTERM"
+kill_timeout = "15s"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  APP_ENV = "production"
+  API_PORT = "8080"
+  LOG_LEVEL = "info"
+  HEDERA_NETWORK = "hedera:testnet"
+  LEDGER_AGENT_ACCOUNTS = "0.0.11750901"
+  # The team's own accounts: their payments are funding or non-eligible revenue.
+  LEDGER_TEAM_ACCOUNTS = "0.0.10486953,0.0.10486473"
+  LEDGER_SYNC_INTERVAL = "30s"
+  # DATABASE_URL (Neon, direct connection, not the pooler) is a Fly secret, never in this file.
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  # The ledger syncs in the background: keep one machine running.
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/healthz"
+    interval = "15s"
+    timeout = "5s"
+    grace_period = "20s"
+
+[[vm]]
+  memory = "256mb"
+  cpu_kind = "shared"
+  cpus = 1

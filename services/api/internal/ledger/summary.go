@@ -7,8 +7,10 @@ type Aggregate struct {
 	Kind            Kind
 	Category        Category
 	EligibleRevenue bool
-	Amount          int64
-	Count           int64
+	// RoundTrip: eligible revenue from an account the agent also paid.
+	RoundTrip bool
+	Amount    int64
+	Count     int64
 }
 
 // Summary is an agent's profit and loss, derived only from ledger entries.
@@ -16,12 +18,15 @@ type Summary struct {
 	Agent   string
 	Network string
 	Asset   string
-	// Revenue = x402 payments received; RevenueExternal is the part paid by
-	// accounts outside the team (what the hackathon track counts).
-	Revenue         int64
-	RevenueExternal int64
-	RevenueTeam     int64
-	Refunds         int64
+	// Revenue = x402 payments received. RevenueExternal is the part paid by
+	// accounts outside the team that the agent never paid (what the hackathon
+	// track counts); RevenueRoundTrip comes from accounts outside the team that
+	// the agent also paid ("I buy yours, you buy mine"), shown apart.
+	Revenue          int64
+	RevenueExternal  int64
+	RevenueRoundTrip int64
+	RevenueTeam      int64
+	Refunds          int64
 	// OperatingExpenses excludes one-off setup fees (SetupCosts).
 	OperatingExpenses  int64
 	SetupCosts         int64
@@ -35,9 +40,10 @@ type Summary struct {
 	// LedgerBalance = Funding + Revenue − Refunds − all expenses − Withdrawals.
 	// When every transaction has been read it equals the on-chain HBAR balance:
 	// anyone can check the ledger against HashScan.
-	LedgerBalance int64
-	Sales         int64
-	SalesExternal int64
+	LedgerBalance  int64
+	Sales          int64
+	SalesExternal  int64
+	SalesRoundTrip int64
 	// SyncedThrough is the consensus time of the newest transaction read.
 	SyncedThrough *time.Time
 }
@@ -56,10 +62,14 @@ func BuildSummary(agent, network string, rows []Aggregate, syncedThrough *time.T
 		case KindRevenue:
 			s.Revenue += r.Amount
 			s.Sales += r.Count
-			if r.EligibleRevenue {
+			switch {
+			case r.EligibleRevenue && r.RoundTrip:
+				s.RevenueRoundTrip += r.Amount
+				s.SalesRoundTrip += r.Count
+			case r.EligibleRevenue:
 				s.RevenueExternal += r.Amount
 				s.SalesExternal += r.Count
-			} else {
+			default:
 				s.RevenueTeam += r.Amount
 			}
 		case KindRefund:

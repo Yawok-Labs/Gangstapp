@@ -53,9 +53,11 @@ type LedgerEntryResponse struct {
 	Counterparty       string `json:"counterparty,omitempty"`
 	CounterpartyIsTeam bool   `json:"counterpartyIsTeam"`
 	EligibleRevenue    bool   `json:"eligibleRevenue"`
-	TxName             string `json:"txName"`
-	TxResult           string `json:"txResult"`
-	Memo               string `json:"memo,omitempty"`
+	// RoundTrip: revenue from an account the agent also paid (not counted as external).
+	RoundTrip bool   `json:"roundTrip"`
+	TxName    string `json:"txName"`
+	TxResult  string `json:"txResult"`
+	Memo      string `json:"memo,omitempty"`
 }
 
 // LedgerPageResponse is a page of entries, newest first.
@@ -73,9 +75,10 @@ type LedgerSummaryResponse struct {
 	Network string `json:"network"`
 	Asset   string `json:"asset"`
 	Revenue struct {
-		Total    Amount `json:"total"`
-		External Amount `json:"external"`
-		Team     Amount `json:"team"`
+		Total     Amount `json:"total"`
+		External  Amount `json:"external"`
+		RoundTrip Amount `json:"roundTrip"`
+		Team      Amount `json:"team"`
 	} `json:"revenue"`
 	Refunds  Amount `json:"refunds"`
 	Expenses struct {
@@ -92,8 +95,9 @@ type LedgerSummaryResponse struct {
 		Withdrawals Amount `json:"withdrawals"`
 	} `json:"capital"`
 	Sales struct {
-		Total    int64 `json:"total"`
-		External int64 `json:"external"`
+		Total     int64 `json:"total"`
+		External  int64 `json:"external"`
+		RoundTrip int64 `json:"roundTrip"`
 	} `json:"sales"`
 	// LedgerBalance should equal the account's on-chain HBAR balance.
 	LedgerBalance Amount        `json:"ledgerBalance"`
@@ -109,7 +113,8 @@ type SyncResponse struct {
 
 var summaryNotes = []string{
 	"Built only from on-chain transactions of the agent's account (Hedera Mirror Node); every entry links to HashScan.",
-	"Revenue counts x402 payments received. 'external' is the part paid by accounts outside the team, the only revenue the hackathon track counts.",
+	"Revenue counts x402 payments received. 'external' is the part paid by accounts outside the team that the agent never paid: the revenue the hackathon track counts.",
+	"'roundTrip' is revenue from accounts outside the team that the agent also paid (service swaps). It is shown apart and never counted as external.",
 	"Funding (team transfers, faucet) is capital, never revenue. Setup fees (token creation and minting) are one-off and kept out of operating profit.",
 	"Hosting and other costs the team pays off-chain are not included. HBAR only: HTS token amounts are not summed.",
 	"ledgerBalance (funding + revenue − refunds − expenses − withdrawals) should equal the account's HBAR balance on HashScan once synced.",
@@ -216,7 +221,8 @@ func entryResponse(e ledger.Entry) LedgerEntryResponse {
 		Amount:             amount(e.Amount),
 		Counterparty:       e.Counterparty,
 		CounterpartyIsTeam: e.CounterpartyIsTeam,
-		EligibleRevenue:    e.EligibleRevenue,
+		EligibleRevenue:    e.EligibleRevenue && !e.RoundTrip,
+		RoundTrip:          e.RoundTrip,
 		TxName:             e.TxName,
 		TxResult:           e.TxResult,
 		Memo:               e.Memo,
@@ -248,6 +254,7 @@ func ledgerSummaryHandler(deps *LedgerDeps, logger *slog.Logger) http.HandlerFun
 		var resp LedgerSummaryResponse
 		resp.Agent, resp.Network, resp.Asset = s.Agent, s.Network, s.Asset
 		resp.Revenue.Total, resp.Revenue.External, resp.Revenue.Team = amount(s.Revenue), amount(s.RevenueExternal), amount(s.RevenueTeam)
+		resp.Revenue.RoundTrip = amount(s.RevenueRoundTrip)
 		resp.Refunds = amount(s.Refunds)
 		resp.Expenses.Operating, resp.Expenses.Setup = amount(s.OperatingExpenses), amount(s.SetupCosts)
 		resp.Expenses.ByCategory = map[string]Amount{}
@@ -256,7 +263,7 @@ func ledgerSummaryHandler(deps *LedgerDeps, logger *slog.Logger) http.HandlerFun
 		}
 		resp.Profit.Operating, resp.Profit.NetAfterSetup = amount(s.OperatingProfit), amount(s.NetAfterSetup)
 		resp.Capital.Funding, resp.Capital.Withdrawals = amount(s.Funding), amount(s.Withdrawals)
-		resp.Sales.Total, resp.Sales.External = s.Sales, s.SalesExternal
+		resp.Sales.Total, resp.Sales.External, resp.Sales.RoundTrip = s.Sales, s.SalesExternal, s.SalesRoundTrip
 		resp.LedgerBalance = amount(s.LedgerBalance)
 		if state != nil {
 			resp.Sync = &SyncResponse{

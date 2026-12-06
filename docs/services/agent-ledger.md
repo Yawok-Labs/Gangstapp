@@ -31,6 +31,15 @@ The first sync reads the account's whole history (a few seconds). After that, on
 | HBAR sent to a team account                         | `withdrawal`                        |
 | Failed transaction                                  | only its fee                        |
 
+## Round trips ("I buy yours, you buy mine")
+
+Revenue from an account outside the team that the agent **also paid** for something is reported as `roundTrip`, apart from `external`. Two places show it:
+
+- in the summary: `revenue.roundTrip` and `sales.roundTrip`;
+- on each entry: `roundTrip: true` and `eligibleRevenue: false`.
+
+It's computed when reading, so a later purchase from a former customer turns that customer's earlier payments into round trips. Refunds and team withdrawals don't count as purchases. This keeps `external` to revenue we can defend in front of the judges. Example: if Rhizo ever bought a report, that sale would show as a round trip, because the agent pays Rhizo for inference.
+
 ## Check it against the chain
 
 `ledgerBalance` in the summary must equal the account's balance on [HashScan](https://hashscan.io/testnet/account/0.0.11750901).
@@ -48,4 +57,4 @@ That day's figures:
 - Product labels (which card or report a payment bought): next, from gateway receipts.
 - Costs the team pays off-chain (hosting).
 - HTS token amounts.
-- Deployment: the API with Postgres isn't hosted yet (backlog).
+- Deployment: Fly.io with Neon Postgres, see [api-deploy.md](api-deploy.md).
