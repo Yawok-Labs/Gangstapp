@@ -9,6 +9,7 @@ const atomicAmount = z
   .regex(/^[1-9]\d*$/, "must be a positive integer in the asset's smallest unit");
 
 const schema = z.object({
+  /** Falls back to PORT, which hosts such as Railway or Render assign. */
   X402_GATEWAY_PORT: z.coerce.number().int().min(1).max(65535).default(8402),
   HEDERA_NETWORK: z
     .string()
@@ -74,6 +75,10 @@ export function loadConfig(env: Record<string, string | undefined>): GatewayConf
   const cleaned = Object.fromEntries(
     Object.entries(env).filter(([, value]) => value !== undefined && value !== ""),
   );
+  // Hosting platforms (Railway, Render, …) tell the service where to listen with PORT.
+  if (cleaned.X402_GATEWAY_PORT === undefined && cleaned.PORT !== undefined) {
+    cleaned.X402_GATEWAY_PORT = cleaned.PORT;
+  }
   const parsed = schema.safeParse(cleaned);
   if (!parsed.success) {
     const details = parsed.error.issues
