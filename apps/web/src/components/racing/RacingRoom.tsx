@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 
 import { PixelArt } from "@/components/pixel/PixelArt";
 import { horseHead, TREND } from "@/components/pixel/sprites";
-import { Button } from "@/components/ui/Button";
+import { ButtonLink } from "@/components/ui/Button";
 import { format, type Dictionary } from "@/i18n";
 import { formatCountdown, formatDistance, formatOdds } from "@/lib/format";
 import type { ChipValue, Race } from "@/mocks/landing";
@@ -17,19 +17,20 @@ export interface RacingRoomProps {
   race: Race;
   chips: readonly ChipValue[];
   defaultPick: number;
+  /** Racing Room page (picks are not open yet: the button goes there). */
+  racingHref: string;
 }
 
 /**
  * Race card with a free, simulated pick. Chips are demo points with no value
  * (CLAUDE.md §4.2); nothing here moves money.
  */
-export function RacingRoom({ t, race, chips, defaultPick }: RacingRoomProps) {
+export function RacingRoom({ t, race, chips, defaultPick, racingHref }: RacingRoomProps) {
   const [pick, setPick] = useState(defaultPick);
   const [chip, setChip] = useState<ChipValue | undefined>(chips[0]);
   const remaining = useCountdown(race.startsInSeconds, { loop: true });
   const ids = useId();
 
-  const picked = race.runners.find((runner) => runner.number === pick) ?? race.runners[0];
   const minutes = Math.floor(remaining / 60);
   const seconds = remaining % 60;
 
@@ -127,11 +128,13 @@ export function RacingRoom({ t, race, chips, defaultPick }: RacingRoomProps) {
           ))}
         </fieldset>
 
-        {/* TODO(racing): submit a free simulated prediction (POST /races/{id}/predictions). */}
-        <Button
+        {/* TODO(racing): submit a free simulated prediction (POST /races/{id}/predictions).
+            Until then the button says so and leads to the Racing Room page. */}
+        <ButtonLink
+          href={racingHref}
           variant="primary"
           className={styles.pick}
-          aria-describedby={`${ids}-simulated`}
+          aria-label={t.pickLabel}
           icon={
             <PixelArt
               rows={horseHead("black").rows}
@@ -140,8 +143,8 @@ export function RacingRoom({ t, race, chips, defaultPick }: RacingRoomProps) {
             />
           }
         >
-          {picked ? format(t.pick, { number: picked.number, odds: formatOdds(picked.odds) }) : null}
-        </Button>
+          {t.pick}
+        </ButtonLink>
       </div>
 
       <p id={`${ids}-simulated`} className={styles.simulated}>

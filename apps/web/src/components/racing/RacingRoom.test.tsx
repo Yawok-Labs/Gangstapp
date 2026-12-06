@@ -11,7 +11,13 @@ const t = getDictionary().racing;
 
 function renderPanel() {
   return render(
-    <RacingRoom t={t} race={SAMPLE_RACE} chips={SAMPLE_CHIPS} defaultPick={SAMPLE_DEFAULT_PICK} />,
+    <RacingRoom
+      t={t}
+      race={SAMPLE_RACE}
+      chips={SAMPLE_CHIPS}
+      defaultPick={SAMPLE_DEFAULT_PICK}
+      racingHref="/racing"
+    />,
   );
 }
 
@@ -23,19 +29,25 @@ describe("RacingRoom", () => {
     expect(screen.getByRole("timer")).toHaveTextContent("04:12");
   });
 
-  it("preselects the default runner in the pick button", () => {
+  it("preselects the default runner", () => {
     renderPanel();
     expect(screen.getByRole("radio", { name: /Lucky Fedora/ })).toBeChecked();
-    expect(screen.getByRole("button", { name: "Pick #3 – 9/2" })).toBeInTheDocument();
   });
 
-  it("updates the pick button when another runner is chosen", async () => {
+  it("selects another runner on click", async () => {
     const user = userEvent.setup();
     renderPanel();
 
     await user.click(screen.getByText("Midnight Ledger"));
     expect(screen.getByRole("radio", { name: /Midnight Ledger/ })).toBeChecked();
-    expect(screen.getByRole("button", { name: "Pick #1 – 5/2" })).toBeInTheDocument();
+  });
+
+  it("says picks are not open yet and links to the Racing Room", () => {
+    renderPanel();
+    const link = screen.getByRole("link", { name: t.pickLabel });
+    expect(link).toHaveAttribute("href", "/racing");
+    expect(link).toHaveTextContent("Coming soon");
+    expect(screen.queryByRole("button", { name: /Pick #/ })).not.toBeInTheDocument();
   });
 
   it("supports keyboard selection of runners", async () => {
@@ -44,7 +56,7 @@ describe("RacingRoom", () => {
 
     screen.getByRole("radio", { name: /Lucky Fedora/ }).focus();
     await user.keyboard("{ArrowDown}");
-    expect(screen.getByRole("button", { name: "Pick #4 – 8/1" })).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: /Velvet Hoof/ })).toBeChecked();
   });
 
   it("lets the user choose demo chips", async () => {
@@ -60,8 +72,7 @@ describe("RacingRoom", () => {
 
   it("states that the race is simulated with no real money", () => {
     renderPanel();
-    const pick = screen.getByRole("button", { name: /Pick #3/ });
-    expect(pick).toHaveAccessibleDescription("Simulated · no real money");
+    expect(screen.getByText("Simulated · no real money")).toBeInTheDocument();
   });
 
   it("labels odds trends for assistive tech", () => {

@@ -14,6 +14,6 @@ describe("format", () => {
 
 describe("getDictionary", () => {
   it("returns English by default", () => {
-    expect(getDictionary().nav.connectWallet).toBe("Connect Wallet");
+    expect(getDictionary().lang.code).toBe("en");
   });
 });

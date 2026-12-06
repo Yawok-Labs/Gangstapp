@@ -37,7 +37,7 @@ Decisions taken on 2026-12-05 (team):
 
 ## Later
 
-- [ ] Wallet login on web (HashPack / WalletConnect, challenge + signature verified in Go).
+- [ ] Wallet login on web (HashPack / WalletConnect, challenge + signature verified in Go). The navbar has no wallet button until this works (removed on 2026-12-06: a disabled button confused visitors).
 - [ ] Authenticated web area: My Dashboard, My NFTs, transaction history, profile.
 - [ ] OpenAPI contract (`docs/api/openapi.yaml`) and generated `packages/api-client` (the web validates gateway responses by hand in `apps/web/src/lib/gateway.server.ts` until then).
 - [ ] Review the Spanish copy (ADR 0006) with a native speaker, especially the hero ("Haz tu jugada") and card roles.

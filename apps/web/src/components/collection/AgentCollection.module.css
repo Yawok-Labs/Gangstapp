@@ -184,3 +184,10 @@
     min-height: 0;
   }
 }
+
+/* A sold card: muted chip, still links to the collection. */
+.price[data-sold="true"] {
+  border-color: var(--color-navy-700);
+  color: var(--color-text-muted);
+  letter-spacing: calc(1 * var(--u));
+}
