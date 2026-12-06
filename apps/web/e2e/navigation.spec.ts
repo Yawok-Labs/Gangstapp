@@ -61,16 +61,25 @@ test.describe("navigation", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Page not found");
   });
 
-  test("the wallet button is disabled and explains why", async ({ page }) => {
+  test("there is no wallet button until wallet login works", async ({ page }) => {
     await page.setViewportSize({ width: 1672, height: 941 });
-    await page.goto("/");
-    const wallet = page.getByRole("button", { name: "Connect Wallet" });
-    await expect(wallet).toBeDisabled();
-    await expect(wallet).toHaveAccessibleDescription("Wallet login is coming soon");
+    for (const path of ["/", "/es", "/collection"]) {
+      await page.goto(path);
+      await expect(page.getByRole("button", { name: /wallet/i })).toHaveCount(0);
+    }
   });
 });
 
 test.describe("live pages without a gateway", () => {
+  test("the home collection teaser shows no invented price", async ({ page }) => {
+    await page.setViewportSize({ width: 1672, height: 941 });
+    await page.goto("/");
+    await expect(
+      page.getByRole("link", { name: "The Don: price unavailable right now, see the collection" }),
+    ).toBeVisible();
+    await expect(page.getByText("[ PRICE ]")).toHaveCount(0);
+  });
+
   test("collection lists all 23 cards and says live data is not available", async ({ page }) => {
     await page.goto("/collection");
     await expect(page.getByRole("status")).toBeVisible();

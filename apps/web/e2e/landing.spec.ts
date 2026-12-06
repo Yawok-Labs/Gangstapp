@@ -64,16 +64,25 @@ test.describe("racing room", () => {
     await page.goto("/");
 
     const racing = page.getByRole("region", { name: "Racing Room" });
-    await expect(page.getByRole("button", { name: "Pick #3 – 9/2" })).toBeVisible();
+    await expect(page.getByRole("radio", { name: /Lucky Fedora/ })).toBeChecked();
     await racing.locator("label", { hasText: "Silk Tie" }).click();
-    await expect(page.getByRole("button", { name: "Pick #2 – 3/1" })).toBeVisible();
+    await expect(page.getByRole("radio", { name: /Silk Tie/ })).toBeChecked();
 
     await page.getByRole("radio", { name: /Silk Tie/ }).press("ArrowDown");
-    await expect(page.getByRole("button", { name: "Pick #3 – 9/2" })).toBeVisible();
+    await expect(page.getByRole("radio", { name: /Lucky Fedora/ })).toBeChecked();
 
     await page.getByRole("radio", { name: "100 demo points" }).check({ force: true });
     await expect(page.getByRole("radio", { name: "100 demo points" })).toBeChecked();
     await expect(page.getByText("Simulated · no real money")).toBeVisible();
+  });
+
+  test("the pick button says picks are not open and leads to the Racing Room", async ({ page }) => {
+    await page.setViewportSize({ width: 1672, height: 941 });
+    await page.goto("/");
+    await page
+      .getByRole("link", { name: "Free picks are not open yet: see the Racing Room" })
+      .click();
+    await expect(page).toHaveURL("/racing");
   });
 
   test("countdown ticks", async ({ page }) => {
@@ -117,7 +126,7 @@ test.describe("mobile layout", () => {
 
     await page.getByRole("button", { name: "Open menu" }).click();
     await expect(nav).toBeVisible();
-    await expect(page.getByRole("button", { name: "Connect Wallet" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Ver en español" })).toBeVisible();
 
     await page.keyboard.press("Escape");
     await expect(nav).toBeHidden();
