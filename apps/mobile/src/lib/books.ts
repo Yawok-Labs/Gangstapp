@@ -71,3 +71,21 @@ const OUTFLOWS = new Set(["expense", "refund", "withdrawal"]);
 export function isOutflow(entry: LedgerEntry): boolean {
   return OUTFLOWS.has(entry.kind);
 }
+
+/**
+ * What the Don says on the Home screen. Narrative, but always true to the
+ * books: it never claims profit or outside customers that aren't there.
+ */
+export function donsWord(books: FamilyBooks): string {
+  if (books.operatingProfit <= 0n) return "We spend more than we earn. Tighten the belt.";
+  if (books.revenueExternal === 0n)
+    return "We profit, but only on family money. Find outside customers.";
+  return books.salesExternal === 1
+    ? "Business is good. Another family paid us. We want more."
+    : `Business is good. ${books.salesExternal.toString()} sales to other families.`;
+}
+
+/** Lenny's HCS submissions: one tiny fee per published transaction. */
+export function isBookkeeping(entry: { memo?: string }): boolean {
+  return entry.memo?.startsWith("Gangstapp HCS ledger") ?? false;
+}

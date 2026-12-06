@@ -11,7 +11,7 @@ import { agentById } from "@/lib/family";
 import { useFamilyData } from "@/lib/family-data";
 import { TAG, utc } from "@/lib/labels";
 import { formatHbar, toTinybar } from "@/lib/money";
-import { color, font, space } from "@/theme/tokens";
+import { color, font, numeric, space } from "@/theme/tokens";
 
 /** Transaction sheet (wireframe 18): amount, status, counterparty, proofs. */
 export default function TransactionSheet() {
@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
     letterSpacing: 1.2,
     textTransform: "uppercase",
   },
-  amount: { fontFamily: font.pixel, fontSize: 38 },
+  amount: { ...numeric, fontSize: 34, letterSpacing: -0.5 },
   chips: { flexDirection: "row", gap: space.sm, flexWrap: "wrap" },
   field: { gap: 2, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: color.rowBorder },
   fieldLabel: {

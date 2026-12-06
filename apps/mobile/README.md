@@ -30,8 +30,18 @@ pnpm --filter @gangstapp/mobile typecheck
 pnpm --filter @gangstapp/mobile test       # exact money maths, family books, row tags
 ```
 
+## The operator key
+
+Anyone can open the app and see the family's books: they are public on Hedera anyway. Actions that **change what the agents do** need the operator key:
+
+- **Pause / resume an agent** (Agents → agent → Summary). A paused agent stops its job before any money moves: Ottavio refuses to sell, Lenny stops publishing, Augusto stops topping up, Fiore refuses commissions.
+- **Commission Fiore** (Market → Services). Fiore pays Rhizo about 0.06 ℏ from its own account for an AI read of the family's books.
+
+Generate it once with `pnpm --filter @gangstapp/x402-gateway family:operator-key`. It is written to the root `.env` as `OPERATOR_KEY` (never printed). Paste it into the **Profile** tab; the app keeps it in SecureStore on the phone (localStorage on web). The gateway only stores its SHA-256 (`OPERATOR_KEY_SHA256`, a Fly secret), so the server cannot leak the key itself. Anyone holding the key can pause agents and spend Fiore's budget, so share it only with the team. To rotate it, delete both variables from `.env`, run the script again and update the Fly secret. See ADR 0011.
+
 ## Honest limits
 
-- Augusto, Lenny and Fiore are shown as "being set up" until their Hedera accounts exist.
-- "Pause agent" and "Commission Fiore" need the operator endpoints, which aren't built yet, so they're disabled with a note.
-- Sign-in is an operator key, not a wallet. HashPack sign-in on mobile is pending (PoC A).
+- Sign-in is a shared operator key, not a wallet. HashPack sign-in on mobile is pending (PoC A).
+- Agent status comes from the gateway. If the gateway can't be reached, the app shows "Status unknown" and disables owner actions instead of guessing.
+- The Market's racing room is a preview: simulation only, no money, no live race data yet.
+- Expo Go needs the latest version (SDK 58). Use `start -- --tunnel` if the phone and computer are on different networks.

@@ -24,7 +24,7 @@ import { config } from "@/lib/config";
 import { agentById } from "@/lib/family";
 import { useSession } from "@/lib/session";
 import { type Remote, useRemote } from "@/lib/useRemote";
-import { color, font, radius, space } from "@/theme/tokens";
+import { color, font, numeric, radius, space } from "@/theme/tokens";
 
 type Tab = "cards" | "racing" | "services";
 const TABS = [
@@ -288,7 +288,7 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
     textTransform: "uppercase",
   },
-  supply: { fontFamily: font.pixel, color: color.up, fontSize: 30 },
+  supply: { ...numeric, color: color.up, fontSize: 28 },
   supplyOf: { fontFamily: font.uiSemi, color: color.textMuted, fontSize: 14 },
   small: { fontSize: 12, lineHeight: 17 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: space.md, justifyContent: "space-between" },
@@ -318,7 +318,7 @@ const styles = StyleSheet.create({
   },
   serviceHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" },
   serviceName: { fontFamily: font.pixelSemi, color: color.text, fontSize: 16, flex: 1 },
-  price: { fontFamily: font.pixel, color: color.orange400, fontSize: 18 },
+  price: { ...numeric, color: color.orange400, fontSize: 17 },
   by: {
     fontFamily: font.label,
     color: color.blue300,
