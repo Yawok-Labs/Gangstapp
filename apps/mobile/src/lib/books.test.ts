@@ -1,7 +1,7 @@
 import type { LedgerEntry, LedgerSummary } from "@gangstapp/api-client";
 import { describe, expect, it } from "vitest";
 
-import { entryTag, familyBooks, familyEntries } from "./books";
+import { donsWord, entryTag, type FamilyBooks, familyBooks, familyEntries } from "./books";
 
 const summary = (balance: string, external: string): LedgerSummary => ({
   revenue: { total: external, external, roundTrip: "0", team: "0.1" },
@@ -50,5 +50,28 @@ describe("family books", () => {
     expect(entryTag(entry({ kind: "expense", category: "x402_input" }))).toBe("input");
     expect(entryTag(entry({ kind: "funding", category: "team_funding" }))).toBe("capital");
     expect(entryTag(entry({ kind: "expense", category: "fee_setup" }))).toBe("setup");
+  });
+});
+
+describe("the Don's word", () => {
+  const books: FamilyBooks = {
+    balance: 0n,
+    revenueExternal: 0n,
+    revenueTeam: 0n,
+    revenueRoundTrip: 0n,
+    inference: 0n,
+    operatingCosts: 0n,
+    operatingProfit: 0n,
+    setup: 0n,
+    salesTotal: 0,
+    salesExternal: 0,
+  };
+
+  it("never claims what the books don't show", () => {
+    expect(donsWord(books)).toMatch(/spend more than we earn/);
+    expect(donsWord({ ...books, operatingProfit: 1n })).toMatch(/only on family money/);
+    expect(
+      donsWord({ ...books, operatingProfit: 1n, revenueExternal: 1n, salesExternal: 1 }),
+    ).toMatch(/Another family paid us/);
   });
 });
