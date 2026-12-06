@@ -1,0 +1,47 @@
+# Fly.io app for the x402 gateway (testnet). Deploy from the repo root:
+#   pnpm deploy:gateway
+# Guide: docs/services/x402-gateway-deploy.md
+
+# Change it if the name is taken on Fly (it must be unique), and update the guide.
+app = "gangstapp-gateway"
+primary_region = "iad"
+# Let in-flight deliveries finish before the machine stops.
+kill_signal = "SIGTERM"
+kill_timeout = "30s"
+
+[env]
+  X402_GATEWAY_PORT = "8402"
+  HEDERA_NETWORK = "hedera:testnet"
+  X402_PAY_TO_ACCOUNT_ID = "0.0.10486473"
+  AGENT_ACCOUNT_ID = "0.0.11750901"
+  AGENT_KEY_TYPE = "ECDSA"
+  NFT_TOKEN_ID = "0.0.11750923"
+  PUBLIC_WEB_ORIGIN = "https://gangstapp.vercel.app"
+  X402_ORDERS_FILE = "/data/orders.jsonl"
+  X402_RECEIPTS_FILE = "/data/receipts.jsonl"
+  # AGENT_PRIVATE_KEY is a Fly secret (fly secrets import), never in this file.
+
+[http_service]
+  internal_port = 8402
+  force_https = true
+  # Reservations and deliveries live in this process: never stop it when idle.
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/healthz"
+    interval = "15s"
+    timeout = "5s"
+    grace_period = "30s"
+
+# Orders survive restarts; paid but undelivered orders resume on boot.
+[[mounts]]
+  source = "gateway_data"
+  destination = "/data"
+
+[[vm]]
+  memory = "512mb"
+  cpu_kind = "shared"
+  cpus = 1
